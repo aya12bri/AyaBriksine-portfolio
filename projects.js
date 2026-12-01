@@ -370,7 +370,8 @@ const projects = [
         year: '2026',
         github: '',
         demo: '',
-        image: '',
+        image: 'illu-pont-roulant.webp',
+        illustration: true,   // generic picture, not the actual lab equipment
         art: 'gear',
         tags: ['Schneider M340', 'Grafcet (SFC)', 'Compteurs', 'Temporisations', 'Électro-aimant', 'Automates programmables'],
         title: {
@@ -421,7 +422,8 @@ const projects = [
         year: '2026',
         github: '',
         demo: '',
-        image: '',
+        image: 'illu-ascenseur.webp',
+        illustration: true,   // generic picture, not the actual lab equipment
         art: 'grafcet',
         tags: ['Siemens S7-300', 'Grafcet (SFC)', 'Sélection de séquences', 'Temporisations', 'Automates programmables'],
         title: {
@@ -472,7 +474,8 @@ const projects = [
         year: '2026',
         github: '',
         demo: '',
-        image: '',
+        image: 'illu-plateau-tournant.webp',
+        illustration: true,   // generic picture, not the actual lab equipment
         art: 'gear',
         tags: ['Schneider M340', 'Grafcet (SFC)', 'Séquences simultanées', 'Modes de marche', 'Temporisations', 'Automates programmables'],
         title: {
