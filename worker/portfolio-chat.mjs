@@ -31,8 +31,24 @@ async function readBody(request) {
     }
 }
 
-function json(body, status = 200) {
-    return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
+// pages allowed to call the chat: the Cloudflare site itself and the GitHub Pages copy
+const allowedOrigins = ['https://ayabriksine.com', 'https://www.ayabriksine.com', 'https://aya12bri.github.io']
+
+function corsHeaders(origin) {
+    return {
+        'Access-Control-Allow-Origin': origin,
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type',
+        'Access-Control-Max-Age': '86400',
+        'Vary': 'Origin'
+    }
+}
+
+function json(body, status = 200, origin = '') {
+    return Response.json(body, {
+        status,
+        headers: { 'Cache-Control': 'no-store', ...(origin ? corsHeaders(origin) : {}) }
+    })
 }
 
 export default {
@@ -40,17 +56,22 @@ export default {
         const url = new URL(request.url)
         if (url.pathname !== '/api/portfolio-chat') return env.ASSETS.fetch(request)
 
-        if (request.method !== 'POST') return json({ error: 'method' }, 405)
-        if (request.headers.get('Origin') !== url.origin) return json({ error: 'origin' }, 403)
+        const requestOrigin = request.headers.get('Origin') || ''
+        const origin = requestOrigin === url.origin || allowedOrigins.includes(requestOrigin) ? requestOrigin : ''
+        if (request.method === 'OPTIONS') {
+            return origin ? new Response(null, { status: 204, headers: corsHeaders(origin) }) : json({ error: 'origin' }, 403)
+        }
+        if (request.method !== 'POST') return json({ error: 'method' }, 405, origin)
+        if (!origin) return json({ error: 'origin' }, 403)
         if (request.headers.get('Content-Type')?.split(';')[0] !== 'application/json') {
-            return json({ error: 'content_type' }, 415)
+            return json({ error: 'content_type' }, 415, origin)
         }
 
         let input
         try {
             input = await readBody(request)
         } catch {
-            return json({ error: 'invalid_request' }, 400)
+            return json({ error: 'invalid_request' }, 400, origin)
         }
 
         const messages = input?.messages
@@ -60,13 +81,13 @@ export default {
                 message?.role === (index % 2 === 0 ? 'user' : 'assistant') &&
                 typeof message.content === 'string' && message.content.trim() &&
                 message.content.length <= (index % 2 === 0 ? 500 : 1500))) {
-            return json({ error: 'invalid_request' }, 400)
+            return json({ error: 'invalid_request' }, 400, origin)
         }
 
         try {
             const ip = request.headers.get('CF-Connecting-IP') || 'unknown'
             const { success } = await env.CHAT_LIMIT.limit({ key: ip })
-            if (!success) return json({ error: 'rate_limit' }, 429)
+            if (!success) return json({ error: 'rate_limit' }, 429, origin)
 
             const language = input.lang === 'fr' ? 'French' : 'English'
             const result = await env.AI.run(model, {
@@ -79,11 +100,18 @@ export default {
                 ],
                 max_tokens: 280
             })
-            const answer = typeof result.response === 'string' && result.response.trim().slice(0, 1500)
-            if (!answer) return json({ error: 'unavailable' }, 503)
-            return json({ answer })
-        } catch {
-            return json({ error: 'unavailable' }, 503)
+            const text = typeof result?.response === 'string' ? result.response
+                : result?.choices?.[0]?.message?.content
+            const answer = typeof text === 'string' && text.trim().slice(0, 1500)
+            if (!answer) {
+                console.error('portfolio-chat: empty answer', JSON.stringify(result).slice(0, 500))
+                return json({ error: 'unavailable' }, 503, origin)
+            }
+            return json({ answer }, 200, origin)
+        } catch (error) {
+            // visible in the Cloudflare dashboard (Workers > ayabriksine-portfolio > Logs)
+            console.error('portfolio-chat:', error?.stack || error)
+            return json({ error: 'unavailable' }, 503, origin)
         }
     }
 }

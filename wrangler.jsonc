@@ -11,6 +11,9 @@
     ]
   },
   "main": "worker/portfolio-chat.mjs",
+  "observability": {
+    "enabled": true
+  },
   "ai": {
     "binding": "AI"
   },

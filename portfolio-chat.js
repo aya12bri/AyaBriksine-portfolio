@@ -1,5 +1,8 @@
 (() => {
     const messages = []
+    // the chat API only runs on the Cloudflare site; other copies (GitHub Pages, local) call it there
+    const apiHost = /(^|\.)ayabriksine\.com$|\.workers\.dev$/.test(location.hostname) ? '' : 'https://ayabriksine.com'
+    const apiUrl = apiHost + '/api/portfolio-chat'
     const copy = {
         en: {
             prompt: 'Do you have a question?',
@@ -165,7 +168,7 @@
         setStatus('pending')
 
         try {
-            const response = await fetch('/api/portfolio-chat', {
+            const response = await fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ lang: language(), messages: [...messages, message] }),
