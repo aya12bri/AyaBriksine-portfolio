@@ -531,6 +531,9 @@ const projects = [
         demo: '',
         image: 'moto-photo-recadree.jpg',
         video: 'video-moto-equilibre.mp4',
+        downloads: [
+            { file: 'moto-equilibre-simulink.sltx', icon: 'bx-chip', label: { en: 'Simulink template of the bike (.sltx)', fr: 'Modèle type Simulink de la moto (.sltx)' } }
+        ],
         tags: ['MATLAB', 'Simulink', 'Simscape', 'Stateflow', 'CAO', 'Contrôleur PD', 'IMU BNO055', 'Volant d’inertie', 'Travail en binôme'],
         title: {
             en: 'Self-Balancing Motorcycle with an Inertia Wheel',
@@ -551,6 +554,8 @@ const projects = [
                 'Tuned a PD controller (Kp = 10, Kd = 0.1) that brings θ back to 0° in under 0.5 s',
                 'Cross-checked the Simulink model against a Simscape multibody model (curves within 2°), then ran the same controller on a 3D CAD model',
                 'Selected the hardware: BNO055 IMU (angle and angular speed), wheel encoder, DC motor with inertia wheel driven by PWM, battery monitoring',
+                'Tested each sensor on the Arduino board from Simulink: BNO055 Euler angles, angular rates and calibration status; encoder counts converted to wheel speed (÷ 48 counts per turn, × 2π, filtered derivative s / (0.1 s + 1)); battery voltage read and scaled (875 → 3.71 V)',
+                'Grouped the processed signals (θ, θ̇, IMU status, encoder counts, battery) into one sensor bus for the controller',
                 'Designed a Stateflow state machine (fall detection, IMU calibration, battery check) tested on both simulation models',
                 'Could not validate the real bike; planned next steps: in-situ gain tuning, Wi-Fi telemetry, straight-line motion and steering'
             ],
@@ -560,6 +565,8 @@ const projects = [
                 'Réglage d’un correcteur PD (Kp = 10, Kd = 0,1) qui ramène θ à 0° en moins de 0,5 s',
                 'Comparaison du modèle Simulink à un modèle multi-corps Simscape (courbes à moins de 2° près), puis même contrôleur sur un modèle CAO 3D',
                 'Choix du matériel : centrale inertielle BNO055 (angle et vitesse angulaire), encodeur de roue, moteur DC avec volant d’inertie piloté en PWM, surveillance de la batterie',
+                'Test de chaque capteur sur la carte Arduino depuis Simulink : angles d’Euler, vitesses angulaires et état de calibration du BNO055 ; impulsions de l’encodeur converties en vitesse de roue (÷ 48 impulsions par tour, × 2π, dérivée filtrée s / (0,1 s + 1)) ; tension de batterie lue et mise à l’échelle (875 → 3,71 V)',
+                'Regroupement des signaux traités (θ, θ̇, état IMU, impulsions encodeur, batterie) dans un bus capteurs pour le contrôleur',
                 'Machine à états Stateflow (détection de chute, calibration IMU, batterie) testée sur les deux modèles de simulation',
                 'Moto réelle non validée ; suites prévues : réglage des gains in situ, télémétrie Wi-Fi, mouvement rectiligne et direction'
             ]
@@ -574,10 +581,19 @@ const projects = [
             'moto-simulink-modele.png',
             'moto-boucle-ouverte.png',
             'moto-boucle-fermee-pd.png',
+            { src: 'moto-boucle-simulink-simscape.png', caption: { en: 'Same gain loop on the Simulink model and on the Simscape model', fr: 'Même boucle de gain sur le modèle Simulink et sur le modèle Simscape' } },
+            { src: 'moto-modele-simscape-multicorps.png', caption: { en: 'Simscape Multibody model: frame, two revolute joints and the torque-driven inertia wheel', fr: 'Modèle Simscape Multibody : châssis, deux liaisons pivot et volant d’inertie piloté en couple' } },
             'moto-simulink-vs-simscape.png',
             'moto-perturbation-pulse.png',
             'moto-modele-cao.png',
             'moto-arduino-moto.jpeg',
+            { src: 'moto-test-imu-bno055.png', caption: { en: 'BNO055 test on the Arduino: angular rates, Euler angles and calibration status', fr: 'Test du BNO055 sur l’Arduino : vitesses angulaires, angles d’Euler et état de calibration' } },
+            { src: 'moto-imu-traitement.png', caption: { en: 'IMU processing: useful axes selected, sign corrected, status checked', fr: 'Traitement IMU : axes utiles sélectionnés, signe corrigé, état vérifié' } },
+            { src: 'moto-encodeur-chaine.png', caption: { en: 'Encoder chain: counts → turns → radians → filtered derivative (wheel speed)', fr: 'Chaîne encodeur : impulsions → tours → radians → dérivée filtrée (vitesse de roue)' } },
+            { src: 'moto-encodeur-vitesse.png', caption: { en: 'Wheel speed measured with two filter settings', fr: 'Vitesse de roue mesurée avec deux réglages du filtre' } },
+            { src: 'moto-encodeur-filtrage.png', caption: { en: 'Comparing filtered derivatives while the wheel is spun by hand', fr: 'Comparaison des dérivées filtrées en faisant tourner la roue à la main' } },
+            { src: 'moto-batterie-tension.png', caption: { en: 'Battery reading scaled to volts (3.71 V)', fr: 'Lecture batterie mise à l’échelle en volts (3,71 V)' } },
+            { src: 'moto-bus-capteurs.png', caption: { en: 'Sensor bus feeding the controller (θ, θ̇, IMU status, encoder, battery)', fr: 'Bus capteurs vers le contrôleur (θ, θ̇, état IMU, encodeur, batterie)' } },
             'moto-machine-etats.png',
             'moto-resultats-scope.png'
         ]
