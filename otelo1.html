@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTELO 1 – Interactive 3D tele-echography robot | Aya Briksine</title>
+    <meta name="description" content="Explore OTELO 1, a 6-DOF tele-echography robot, in 3D: how it works, its spherical wrist and remote centre of motion, the Denavit-Hartenberg model, the Jacobian and its singularities.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Aya Briksine">
+    <meta property="og:title" content="OTELO 1 – Interactive 3D tele-echography robot">
+    <meta property="og:description" content="A 6-DOF robot that lets a doctor perform an ultrasound exam from far away. Move it in 3D and understand its kinematics.">
+    <meta property="og:image" content="https://ayabriksine.com/otelo1-robot.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
+    <link rel="stylesheet" href="style.css?v=91">
+    <link rel="stylesheet" href="otelo1.css?v=1">
+    <script>
+        document.documentElement.classList.add('js');
+        document.documentElement.classList.add('light-mode');
+        try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.remove('light-mode'); } catch (e) {}
+        try { if (localStorage.getItem('lang') === 'fr') document.documentElement.lang = 'fr'; } catch (e) {}
+    </script>
+</head>
+<body class="project-page otelo-page" data-own-title>
+
+    <!-- ================= HEADER ================= -->
+    <header class="header project-header" id="header">
+        <div class="container header-inner">
+            <a href="index.html#home" class="logo" aria-label="Aya Briksine"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><path class="lm-hex" d="M24 2.5 43 13.250v21.500L24 45.500 5 34.750v-21.500z"/><path class="lm-a" d="M14.500 35 24 13l9.500 22M18.600 28.500h10.800"/><circle class="lm-joint" cx="24" cy="12.500" r="4.200"/><circle class="lm-pin" cx="24" cy="12.500" r="1.400"/></svg><span class="logo-text">Aya<span>.</span>Briksine</span></a>
+
+            <nav class="navbar" id="navbar">
+                <a href="#ot-hero">OTELO 1</a>
+                <a href="#ot-why"><span class="en">Why</span><span class="fr">Pourquoi</span></a>
+                <a href="#ot-anatomy"><span class="en">Anatomy</span><span class="fr">Anatomie</span></a>
+                <a href="#ot-model"><span class="en">Model</span><span class="fr">Modèle</span></a>
+                <a href="#ot-jacobian"><span class="en">Jacobian</span><span class="fr">Jacobienne</span></a>
+                <a href="#ot-singularity"><span class="en">Singularity</span><span class="fr">Singularité</span></a>
+                <a href="#ot-resources"><span class="en">Resources</span><span class="fr">Ressources</span></a>
+            </nav>
+
+            <div class="header-actions">
+                <a href="project.html?id=otelo1-tele-echography" class="back-link"><span aria-hidden="true">←</span><span><span class="en">Project page</span><span class="fr">Fiche projet</span></span></a>
+                <button class="icon-btn lang-toggle" id="lang-toggle" aria-label="Passer en français">FR</button>
+                <button class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to light mode"><i class='bx bx-sun'></i></button>
+                <button class="icon-btn menu-toggle" id="menu-icon" aria-label="Open menu" aria-expanded="false" aria-controls="navbar"><i class='bx bx-menu'></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main data-no-translate>
+
+        <!-- ================= HERO + 3D ================= -->
+        <section class="ot-hero" id="ot-hero">
+            <div class="container">
+                <div class="ot-hero-text">
+                    <p class="ot-eyebrow"><span class="en">Medical robotics · M2 MARS / EMINENT · Polytech Orléans</span><span class="fr">Robotique médicale · M2 MARS / EMINENT · Polytech Orléans</span></p>
+                    <h1>OTELO 1 <span class="ot-h1-sub"><span class="en">the robot that lets a doctor do an ultrasound from far away</span><span class="fr">le robot qui permet à un médecin de faire une échographie à distance</span></span></h1>
+                    <p class="ot-lead en">OTELO stands for <strong>mObile Tele-Echography using an ultra-Light rObot</strong>. A small 6-axis robot sits on the patient’s belly and holds the ultrasound probe. Hundreds of kilometres away, an expert moves a “fictive” probe, and the robot copies the gesture. Take the controls below: every number on this page is computed live from the same model as our report.</p>
+                    <p class="ot-lead fr">OTELO signifie <strong>mObile Tele-Echography using an ultra-Light rObot</strong>. Un petit robot à 6 axes est posé sur le ventre du patient et tient la sonde d’échographie. À des centaines de kilomètres, un expert bouge une sonde « fictive » et le robot copie son geste. Prenez les commandes ci-dessous : chaque nombre de cette page est calculé en direct avec le même modèle que notre rapport.</p>
+                </div>
+
+                <div class="ot-lab" id="ot-lab">
+                    <div class="ot-stage">
+                        <div class="ot-canvas" id="ot-canvas" aria-label="3D model of OTELO 1"></div>
+                        <div class="ot-stage-hint"><i class='bx bx-move'></i> <span class="en">Drag to orbit · scroll to zoom · right-drag to pan</span><span class="fr">Glisser pour tourner · molette pour zoomer · clic droit pour déplacer</span></div>
+                        <div class="ot-hud" id="ot-hud" aria-live="polite">
+                            <div><span class="en">Probe tilt θ</span><span class="fr">Inclinaison θ</span><b id="hud-tilt">–</b></div>
+                            <div>det J<b id="hud-det">–</b></div>
+                            <div><span class="en">Wrist dexterity 1/κ</span><span class="fr">Dextérité 1/κ</span><b id="hud-cond">–</b></div>
+                            <div><span class="en">Wrist motors</span><span class="fr">Moteurs poignet</span><b id="hud-rate">–</b></div>
+                        </div>
+                        <div class="ot-status" id="ot-status"></div>
+                        <div class="ot-tooltip" id="ot-tooltip" hidden></div>
+                    </div>
+
+                    <div class="ot-panel">
+                        <div class="ot-tabs" role="tablist">
+                            <button role="tab" class="ot-tab is-active" data-tab="joints" aria-selected="true"><i class='bx bx-slider-alt'></i> <span class="en">Joints</span><span class="fr">Articulations</span></button>
+                            <button role="tab" class="ot-tab" data-tab="tele" aria-selected="false"><i class='bx bx-joystick'></i> <span class="en">Be the doctor</span><span class="fr">Jouez le médecin</span></button>
+                            <button role="tab" class="ot-tab" data-tab="view" aria-selected="false"><i class='bx bx-show'></i> <span class="en">Display</span><span class="fr">Affichage</span></button>
+                        </div>
+
+                        <div class="ot-tabpanel is-active" data-panel="joints">
+                            <p class="ot-small en">Each slider drives one motor (joint space), exactly like the joint variables q₁…q₆ of the DH table.</p>
+                            <p class="ot-small fr">Chaque curseur pilote un moteur (espace articulaire), exactement comme les variables q₁…q₆ de la table DH.</p>
+                            <div id="ot-sliders" class="ot-sliders"></div>
+                            <div class="ot-presets">
+                                <button class="btn btn-sm btn-outline" data-preset="perp"><span class="en">Probe ⟂ skin</span><span class="fr">Sonde ⟂ peau</span></button>
+                                <button class="btn btn-sm btn-outline" data-preset="report"><span class="en">Report test pose</span><span class="fr">Pose du rapport</span></button>
+                                <button class="btn btn-sm btn-outline" data-preset="max"><span class="en">Max tilt 2α</span><span class="fr">Inclinaison max 2α</span></button>
+                            </div>
+                            <div class="ot-presets">
+                                <button class="btn btn-sm btn-primary" data-anim="exam"><i class='bx bx-play'></i> <span class="en">Play an exam</span><span class="fr">Lancer un examen</span></button>
+                                <button class="btn btn-sm btn-outline" data-anim="cross"><i class='bx bx-error'></i> <span class="en">Cross the singularity</span><span class="fr">Traverser la singularité</span></button>
+                            </div>
+                        </div>
+
+                        <div class="ot-tabpanel" data-panel="tele" hidden>
+                            <p class="ot-small en">You are the expert. Drag the dot: it is the direction of the probe seen from above (centre = probe perpendicular to the skin, edge = 85.4°). The colour is the wrist dexterity 1/κ: red means the robot is close to a singularity. The robot solves its inverse model in real time.</p>
+                            <p class="ot-small fr">Vous êtes l’expert. Faites glisser le point : c’est la direction de la sonde vue de dessus (centre = sonde perpendiculaire à la peau, bord = 85,4°). La couleur est la dextérité du poignet 1/κ : rouge = proche d’une singularité. Le robot résout son modèle inverse en temps réel.</p>
+                            <div class="ot-pad-wrap">
+                                <canvas id="ot-pad" class="ot-pad" width="520" height="520" aria-label="Probe direction pad"></canvas>
+                            </div>
+                            <label class="ot-range"><span><span class="en">Rotate image plane</span><span class="fr">Tourner le plan de coupe</span> <b id="tele-spin-v">0°</b></span><input type="range" id="tele-spin" min="-180" max="180" step="1" value="0"></label>
+                            <label class="ot-range"><span><span class="en">Push the probe (P3)</span><span class="fr">Appuyer la sonde (P3)</span> <b id="tele-push-v">5 mm</b></span><input type="range" id="tele-push" min="-10" max="20" step="0.5" value="5"></label>
+                        </div>
+
+                        <div class="ot-tabpanel" data-panel="view" hidden>
+                            <label class="ot-check"><input type="checkbox" id="v-axes" checked> <span class="en">Joint axes R1, R2, R3 (they cross at the RCM)</span><span class="fr">Axes R1, R2, R3 (ils se croisent au RCM)</span></label>
+                            <label class="ot-check"><input type="checkbox" id="v-frames"> <span class="en">World frame R<sub>w</sub> and probe frame R<sub>6</sub></span><span class="fr">Repère monde R<sub>w</sub> et repère sonde R<sub>6</sub></span></label>
+                            <label class="ot-check"><input type="checkbox" id="v-beam" checked> <span class="en">Ultrasound beam (image plane)</span><span class="fr">Faisceau ultrasonore (plan de coupe)</span></label>
+                            <label class="ot-check"><input type="checkbox" id="v-cone"> <span class="en">Reachable cone of probe directions</span><span class="fr">Cône des directions atteignables</span></label>
+                            <label class="ot-check"><input type="checkbox" id="v-labels" checked> <span class="en">Labels</span><span class="fr">Étiquettes</span></label>
+                            <label class="ot-check"><input type="checkbox" id="v-patient" checked> <span class="en">Patient</span><span class="fr">Patient</span></label>
+                            <label class="ot-check"><input type="checkbox" id="v-housing" checked> <span class="en">Housing and legs</span><span class="fr">Boîtier et pieds</span></label>
+                            <label class="ot-range"><span><span class="en">Design angle α</span><span class="fr">Angle de conception α</span> <b id="alpha-v">42.7°</b></span><input type="range" id="alpha" min="20" max="50" step="0.1" value="42.7"></label>
+                            <button class="btn btn-sm btn-outline" id="alpha-reset"><span class="en">Back to α = 42.7°</span><span class="fr">Revenir à α = 42,7°</span></button>
+                            <button class="btn btn-sm btn-outline" id="cam-reset"><i class='bx bx-reset'></i> <span class="en">Reset camera</span><span class="fr">Recentrer la vue</span></button>
+                        </div>
+                    </div>
+                </div>
+                <p class="ot-note en">Visual model built from the kinematic diagram and DH table of the report (α = 42.7°, P1/P2 stroke 5 cm, P3 stroke 3 cm). Lengths of the links are drawn for readability, not to scale; the kinematics (frames, angles, Jacobian) are exact.</p>
+                <p class="ot-note fr">Modèle visuel construit d’après le schéma cinématique et la table DH du rapport (α = 42,7°, course P1/P2 5 cm, course P3 3 cm). Les longueurs des corps sont dessinées pour la lisibilité, pas à l’échelle ; la cinématique (repères, angles, jacobienne) est exacte.</p>
+            </div>
+        </section>
+
+        <!-- ================= IN 30 SECONDS ================= -->
+        <section class="ot-section" id="ot-why">
+            <div class="container">
+                <p class="ot-kicker">01</p>
+                <h2><span class="en">OTELO 1 in 30 seconds</span><span class="fr">OTELO 1 en 30 secondes</span></h2>
+
+                <div class="ot-stats">
+                    <div class="ot-stat"><b>6</b><span class="en">degrees of freedom: 3 slides + 3 rotations</span><span class="fr">degrés de liberté : 3 glissières + 3 rotations</span></div>
+                    <div class="ot-stat"><b><span class="en">42.7°</span><span class="fr">42,7°</span></b><span class="en">design angle α of the spherical wrist</span><span class="fr">angle de conception α du poignet sphérique</span></div>
+                    <div class="ot-stat"><b><span class="en">85.4°</span><span class="fr">85,4°</span></b><span class="en">maximum probe tilt (2α)</span><span class="fr">inclinaison maximale de la sonde (2α)</span></div>
+                    <div class="ot-stat"><b>2001–2004</b><span class="en">European OTELO project</span><span class="fr">projet européen OTELO</span></div>
+                </div>
+
+                <div class="ot-grid-2">
+                    <div class="ot-card">
+                        <h3><i class='bx bx-plus-medical'></i> <span class="en">The medical need</span><span class="fr">Le besoin médical</span></h3>
+                        <p class="en">Ultrasound (echography) sends high-frequency sound waves into the body and builds images of the organs from their echoes. It is safe, non-invasive and cheap compared with CT or X-ray, and vital in emergencies. But the quality of the image depends entirely on the hand of the sonographer, and in an isolated place (an island, a mountain village, a ship, a small health centre) there is often no expert.</p>
+                        <p class="fr">L’échographie envoie des ultrasons dans le corps et reconstruit une image des organes à partir de leurs échos. Elle est sûre, non invasive et peu coûteuse comparée au scanner ou à la radiographie, et vitale en urgence. Mais la qualité de l’image dépend entièrement de la main de l’échographiste, et dans un lieu isolé (île, village de montagne, bateau, petit centre de santé) il n’y a souvent aucun expert.</p>
+                    </div>
+                    <div class="ot-card">
+                        <h3><i class='bx bx-broadcast'></i> <span class="en">The answer: tele-echography</span><span class="fr">La réponse : la télé-échographie</span></h3>
+                        <p class="en">The expert stays in the hospital and moves a fictive probe. The gesture travels over a network (satellite, ISDN, mobile, internet). At the patient’s side, a non-specialist assistant places the light robot on the patient, and the robot moves the real probe. The ultrasound images and a video of the patient travel back to the expert, who corrects the gesture: a closed loop with a human in it.</p>
+                        <p class="fr">L’expert reste à l’hôpital et bouge une sonde fictive. Le geste passe par un réseau (satellite, RNIS, mobile, internet). Côté patient, un assistant non spécialiste pose le robot léger sur le patient, et le robot bouge la vraie sonde. Les images échographiques et une vidéo du patient reviennent à l’expert, qui corrige son geste : une boucle fermée avec un humain dedans.</p>
+                    </div>
+                </div>
+
+                <!-- teleoperation chain -->
+                <div class="ot-chain" id="ot-chain">
+                    <div class="ot-node expert">
+                        <i class='bx bx-user-voice'></i>
+                        <h4><span class="en">Expert station</span><span class="fr">Station expert</span></h4>
+                        <p class="en">The sonographer holds a fictive probe (a 3D position sensor) and watches the ultrasound image and the patient video.</p>
+                        <p class="fr">L’échographiste tient une sonde fictive (capteur de position 3D) et regarde l’image échographique et la vidéo du patient.</p>
+                    </div>
+                    <div class="ot-link">
+                        <div class="ot-wire"><span class="pkt fwd"></span><span class="pkt fwd d2"></span><span class="pkt back"></span><span class="pkt back d2"></span></div>
+                        <p><span class="arrow-fwd">→ <span class="en">gestures (orientation, position, force)</span><span class="fr">gestes (orientation, position, force)</span></span><br><span class="arrow-back">← <span class="en">ultrasound images, video, force</span><span class="fr">images échographiques, vidéo, force</span></span></p>
+                        <h4><span class="en">Network</span><span class="fr">Réseau</span></h4>
+                        <p class="ot-small en">Satellite, ISDN, 3G/4G… Delay and jitter are the enemy: a few ms on a wired link, about 1 s round trip by satellite.</p>
+                        <p class="ot-small fr">Satellite, RNIS, 3G/4G… Le retard et la gigue sont l’ennemi : quelques ms sur une liaison filaire, environ 1 s aller-retour par satellite.</p>
+                    </div>
+                    <div class="ot-node patient">
+                        <i class='bx bx-body'></i>
+                        <h4><span class="en">Patient station</span><span class="fr">Station patient</span></h4>
+                        <p class="en">An assistant holds OTELO 1 on the patient. The robot moves the real probe; an ultrasound scanner and a camera send the images back.</p>
+                        <p class="fr">Un assistant maintient OTELO 1 sur le patient. Le robot bouge la vraie sonde ; un échographe et une caméra renvoient les images.</p>
+                    </div>
+                </div>
+                <div class="ot-delay">
+                    <label class="ot-range"><span><span class="en">Try it: one-way network delay</span><span class="fr">Essayez : retard réseau aller</span> <b id="delay-v">250 ms</b></span><input type="range" id="delay" min="5" max="800" step="5" value="250"></label>
+                    <canvas id="ot-delay-plot" width="900" height="200" aria-label="Expert gesture and robot motion with delay"></canvas>
+                    <p class="ot-small en">Blue: the expert’s gesture (probe tilt). Orange: what the robot does, after the delay. The expert only sees the result after a full round trip, so with a long delay corrections arrive late. That is why the robot must handle fast, risky motions (like singularities) <em>locally</em>.</p>
+                    <p class="ot-small fr">Bleu : le geste de l’expert (inclinaison de la sonde). Orange : ce que fait le robot, après le retard. L’expert ne voit le résultat qu’après un aller-retour complet : avec un long retard, ses corrections arrivent tard. C’est pourquoi le robot doit gérer <em>localement</em> les mouvements rapides et risqués (comme les singularités).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= HISTORY ================= -->
+        <section class="ot-section alt" id="ot-history">
+            <div class="container">
+                <p class="ot-kicker">02</p>
+                <h2><span class="en">State of the art: where OTELO comes from</span><span class="fr">État de l’art : d’où vient OTELO</span></h2>
+                <p class="ot-intro en">Robotic ultrasound systems fall into two families. In <strong>teleoperated systems</strong> the doctor controls a probe-holder robot from a remote place. In <strong>local robotic systems</strong> the patient, doctor and robot are in the same room: no communication link is needed and the robot assists a sonographer who supervises it.</p>
+                <p class="ot-intro fr">Les systèmes d’échographie robotisée se répartissent en deux familles. Dans les <strong>systèmes téléopérés</strong>, le médecin pilote à distance un robot porte-sonde. Dans les <strong>systèmes robotiques locaux</strong>, patient, médecin et robot sont dans la même pièce : pas de liaison de communication, le robot assiste un échographiste qui le supervise.</p>
+
+                <ol class="ot-timeline">
+                    <li><b>SYRTECH</b><span class="ot-dof">3 DOF</span><p class="en">First long-distance tele-echography: demonstration between Orléans and Kathmandu over satellite.</p><p class="fr">Première télé-échographie longue distance : démonstration entre Orléans et Katmandou par satellite.</p></li>
+                    <li><b>TERESA</b><span class="ot-dof">4 DOF</span><p class="en">Successor of Syrtech, for astronauts and remote patients (α = π/8).</p><p class="fr">Successeur de Syrtech, pour les astronautes et les patients isolés (α = π/8).</p></li>
+                    <li class="is-key"><b>OTELO 1</b><span class="ot-dof">6 DOF</span><p class="en">European project, Sept 2001 – Sept 2004: a fully integrated, end-to-end, ultra-light tele-echography system. Spherical wrist with a remote centre of motion.</p><p class="fr">Projet européen, sept. 2001 – sept. 2004 : un système de télé-échographie complet, de bout en bout, ultra-léger. Poignet sphérique à centre de rotation déporté.</p></li>
+                    <li><b>OTELO 2</b><span class="ot-dof">6 DOF</span><p class="en">3 revolute + 3 prismatic joints, force sensor limiting contact to 20 N, trinomial protocol at 256–384 kbps; mechanics changed to deal with the singularity. Tested on RENATER-4 between Bourges and Montpellier (RTT 7–11 ms).</p><p class="fr">3 rotations + 3 translations, capteur d’effort limitant le contact à 20 N, protocole trinôme à 256–384 kbit/s ; mécanique modifiée pour traiter la singularité. Testé sur RENATER-4 entre Bourges et Montpellier (RTT 7–11 ms).</p></li>
+                    <li><b>MELODY</b><span class="ot-dof">3 DOF</span><p class="en">Portable commercial robot: the expert moves a hands-free fictive probe; strain gauge limiting force to 20 N; TCP for images, UDP for control; stops at its last set-point if the link is cut.</p><p class="fr">Robot portable commercial : l’expert bouge une sonde fictive mains libres ; jauge de contrainte limitant l’effort à 20 N ; TCP pour les images, UDP pour la commande ; s’arrête au dernier point de consigne si la liaison est coupée.</p></li>
+                    <li><b>Mitsuishi</b><span class="ot-dof">7 DOF</span><p class="en">3 translations, 3 rotations and one translation along the probe: very complete, but the many DOF made control complex.</p><p class="fr">3 translations, 3 rotations et une translation le long de la sonde : très complet, mais tant de DDL compliquent la commande.</p></li>
+                </ol>
+
+                <div class="ot-table-wrap">
+                    <table class="ot-table">
+                        <caption><span class="en">Comparison of robotic ultrasound systems (report, Table 1)</span><span class="fr">Comparaison de systèmes d’échographie robotisée (rapport, tableau 1)</span></caption>
+                        <thead><tr><th><span class="en">System</span><span class="fr">Système</span></th><th>Mode</th><th>Robot</th><th><span class="en">Link</span><span class="fr">Liaison</span></th><th><span class="en">Main advantage</span><span class="fr">Atout</span></th><th><span class="en">Main drawback</span><span class="fr">Limite</span></th></tr></thead>
+                        <tbody>
+                            <tr><td>MELODY</td><td><span class="en">Teleoperated</span><span class="fr">Téléopéré</span></td><td><span class="en">3 DOF, portable</span><span class="fr">3 DDL, portable</span></td><td>TCP + UDP, ≥ 256 kbps</td><td><span class="en">Commercial</span><span class="fr">Commercialisé</span></td><td><span class="en">Sensitive to latency, jitter and bandwidth</span><span class="fr">Sensible au retard, à la gigue et au débit</span></td></tr>
+                            <tr><td>OTELO 2</td><td><span class="en">Teleoperated</span><span class="fr">Téléopéré</span></td><td><span class="en">6 DOF, ultralight</span><span class="fr">6 DDL, ultra-léger</span></td><td><span class="en">Trinomial protocol, 256–384 kbps</span><span class="fr">Protocole trinôme, 256–384 kbit/s</span></td><td><span class="en">Full probe orientation, 20 N force limit</span><span class="fr">Orientation complète, effort limité à 20 N</span></td><td><span class="en">Needs a stable link for video; weight not given</span><span class="fr">Liaison stable nécessaire pour la vidéo ; masse non donnée</span></td></tr>
+                            <tr><td><span class="en">Lightweight robot (Avgousti)</span><span class="fr">Robot léger (Avgousti)</span></td><td><span class="en">Teleoperated</span><span class="fr">Téléopéré</span></td><td><span class="en">Under 3 kg</span><span class="fr">Moins de 3 kg</span></td><td><span class="en">Inmarsat, ~1 s round trip</span><span class="fr">Inmarsat, ~1 s aller-retour</span></td><td><span class="en">Works over satellite</span><span class="fr">Fonctionne par satellite</span></td><td><span class="en">Control tested only in simulation</span><span class="fr">Commande testée seulement en simulation</span></td></tr>
+                            <tr><td><span class="en">KUKA LWR + haptic master</span><span class="fr">KUKA LWR + maître haptique</span></td><td><span class="en">Operator-driven scanning</span><span class="fr">Balayage guidé par l’opérateur</span></td><td><span class="en">7-axis arm, 6-DOF haptic master</span><span class="fr">Bras 7 axes, maître haptique 6 DDL</span></td><td><span class="en">Not a long-distance link</span><span class="fr">Pas de liaison longue distance</span></td><td><span class="en">Compliant motion, 3D reconstruction</span><span class="fr">Mouvement compliant, reconstruction 3D</span></td><td><span class="en">No end-effector force sensor; clinical validation pending</span><span class="fr">Pas de capteur d’effort en bout ; validation clinique en attente</span></td></tr>
+                            <tr><td><span class="en">Wearable FAST robot</span><span class="fr">Robot FAST portable</span></td><td><span class="en">Teleoperated</span><span class="fr">Téléopéré</span></td><td><span class="en">4 DOF, wearable</span><span class="fr">4 DDL, portable sur soi</span></td><td>LAN, 3G, 4G, WiMAX</td><td><span class="en">Usable in an ambulance</span><span class="fr">Utilisable en ambulance</span></td><td><span class="en">Weight and force limit not stated</span><span class="fr">Masse et limite d’effort non précisées</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ANATOMY ================= -->
+        <section class="ot-section" id="ot-anatomy">
+            <div class="container">
+                <p class="ot-kicker">03</p>
+                <h2><span class="en">Anatomy: a robot that copies the sonographer’s hand</span><span class="fr">Anatomie : un robot qui copie la main de l’échographiste</span></h2>
+                <p class="ot-intro en">Watch a sonographer: the tip of the probe stays on <em>one point</em> of the skin while the hand tilts the probe around it, turns it about its own axis and presses more or less. OTELO 1 is built to do exactly that. It is a <strong>6-DOF serial robot P P R R R P</strong>. Click a joint to see it move on the 3D model.</p>
+                <p class="ot-intro fr">Observez un échographiste : la pointe de la sonde reste sur <em>un point</em> de la peau pendant que la main incline la sonde autour, la tourne sur elle-même et appuie plus ou moins. OTELO 1 est conçu pour faire exactement cela. C’est un <strong>robot série à 6 DDL P P R R R P</strong>. Cliquez sur une articulation pour la voir bouger sur le modèle 3D.</p>
+
+                <div class="ot-joints" id="ot-joints">
+                    <button class="ot-joint" data-joint="0"><span class="ot-jtag p">P1</span><b><span class="en">Slide along x</span><span class="fr">Glissière selon x</span></b><span class="en">Horizontal translation (5 cm) at the top of the structure: chooses the contact point. Stepper motor.</span><span class="fr">Translation horizontale (5 cm) en haut de la structure : choisit le point de contact. Moteur pas à pas.</span></button>
+                    <button class="ot-joint" data-joint="1"><span class="ot-jtag p">P2</span><b><span class="en">Slide along y</span><span class="fr">Glissière selon y</span></b><span class="en">Second horizontal translation (5 cm), perpendicular to P1. Together they place the probe on the skin.</span><span class="fr">Seconde translation horizontale (5 cm), perpendiculaire à P1. Ensemble elles placent la sonde sur la peau.</span></button>
+                    <button class="ot-joint" data-joint="2"><span class="ot-jtag r">R1</span><b><span class="en">Turn about the vertical</span><span class="fr">Rotation autour de la verticale</span></b><span class="en">Rotates the whole wrist: sets the direction in which the probe leans (q₃). Direct-drive motor.</span><span class="fr">Fait tourner tout le poignet : fixe la direction dans laquelle la sonde penche (q₃). Moteur à entraînement direct.</span></button>
+                    <button class="ot-joint" data-joint="3"><span class="ot-jtag r">R2</span><b><span class="en">Tilt the probe</span><span class="fr">Incliner la sonde</span></b><span class="en">Its axis is at α from R1 and from R3. q₄ alone sets the tilt θ, from 0° (q₄ = ±180°) to 2α = 85.4° (q₄ = 0).</span><span class="fr">Son axe est à α de R1 et de R3. q₄ fixe à lui seul l’inclinaison θ, de 0° (q₄ = ±180°) à 2α = 85,4° (q₄ = 0).</span></button>
+                    <button class="ot-joint" data-joint="4"><span class="ot-jtag r">R3</span><b><span class="en">Spin the probe</span><span class="fr">Tourner la sonde</span></b><span class="en">Rotation about the probe axis: turns the ultrasound image plane (q₅).</span><span class="fr">Rotation autour de l’axe de la sonde : tourne le plan de coupe échographique (q₅).</span></button>
+                    <button class="ot-joint" data-joint="5"><span class="ot-jtag p">P3</span><b><span class="en">Push the probe</span><span class="fr">Appuyer la sonde</span></b><span class="en">Translation along the probe axis (3 cm) to adjust the contact force, measured by a force sensor.</span><span class="fr">Translation le long de l’axe de la sonde (3 cm) pour régler l’effort de contact, mesuré par un capteur d’effort.</span></button>
+                </div>
+
+                <div class="ot-grid-2 ot-mt">
+                    <div class="ot-card">
+                        <h3><i class='bx bx-target-lock'></i> <span class="en">The trick: a remote centre of motion (RCM)</span><span class="fr">L’astuce : un centre de rotation déporté (RCM)</span></h3>
+                        <p class="en">The three rotation axes R1, R2, R3 form a <strong>spherical wrist</strong>: they all intersect at <em>one point on the skin</em>. So when the wrist turns, the probe pivots about the contact point without moving it, just like the doctor’s hand. In the 3D model, the three dashed axes always meet at the red dot, whatever you do with q₃, q₄, q₅.</p>
+                        <p class="fr">Les trois axes de rotation R1, R2, R3 forment un <strong>poignet sphérique</strong> : ils se coupent tous en <em>un point de la peau</em>. Quand le poignet tourne, la sonde pivote autour du point de contact sans le déplacer, comme la main du médecin. Sur le modèle 3D, les trois axes en pointillés se rejoignent toujours au point rouge, quoi que vous fassiez avec q₃, q₄, q₅.</p>
+                    </div>
+                    <div class="ot-card">
+                        <h3><i class='bx bx-shape-triangle'></i> <span class="en">Why α = 42.7°?</span><span class="fr">Pourquoi α = 42,7° ?</span></h3>
+                        <p class="en">α is not a motor: it is the shape of the metal, the fixed angle between R1 and R2 and between R2 and R3. It sets the maximum tilt (2α). Al Bassit et al. chose it by minimising the condition number of the Jacobian over the wrist workspace, with π/8 ≤ α ≤ π/4. Result: α = 42.7°, maximum tilt 85.4°. Try other values with the α slider in the <em>Display</em> tab.</p>
+                        <p class="fr">α n’est pas un moteur : c’est la forme du métal, l’angle fixe entre R1 et R2 et entre R2 et R3. Il fixe l’inclinaison maximale (2α). Al Bassit et al. l’ont choisi en minimisant le conditionnement de la jacobienne sur l’espace de travail du poignet, avec π/8 ≤ α ≤ π/4. Résultat : α = 42,7°, inclinaison maximale 85,4°. Testez d’autres valeurs avec le curseur α de l’onglet <em>Affichage</em>.</p>
+                    </div>
+                    <div class="ot-card">
+                        <h3><i class='bx bx-feather'></i> <span class="en">Light, portable, held by an assistant</span><span class="fr">Léger, portable, tenu par un assistant</span></h3>
+                        <p class="en">The robot is placed directly on the patient and held by a non-specialist, so it must be light and compact. The heavy positioning module (P1, P2) is at the top, close to the base, which reduces inertia and probe oscillations. Rotations use direct-drive motors and translations use stepper motors: small actuators that still move the probe as fast as a hand.</p>
+                        <p class="fr">Le robot est posé directement sur le patient et tenu par un non-spécialiste : il doit être léger et compact. Le module de positionnement lourd (P1, P2) est en haut, près de la base, ce qui réduit l’inertie et les oscillations de la sonde. Les rotations utilisent des moteurs à entraînement direct et les translations des moteurs pas à pas : de petits actionneurs qui bougent pourtant la sonde aussi vite qu’une main.</p>
+                    </div>
+                    <figure class="ot-card ot-photo">
+                        <img src="otelo1-robot.jpg" alt="OTELO 1 robot: green housing with the label ROBOT OTELO 1, the spherical wrist and the probe above a ring base" loading="lazy">
+                        <figcaption><span class="en">OTELO 1 (picture from the report cover): green housing with the P1/P2 module, legs and ring base, wrist and probe.</span><span class="fr">OTELO 1 (image de la couverture du rapport) : boîtier vert avec le module P1/P2, pieds et anneau, poignet et sonde.</span></figcaption>
+                    </figure>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= GEOMETRIC MODEL ================= -->
+        <section class="ot-section alt" id="ot-model">
+            <div class="container">
+                <p class="ot-kicker">04</p>
+                <h2><span class="en">Geometric model: where is the probe?</span><span class="fr">Modèle géométrique : où est la sonde ?</span></h2>
+                <p class="ot-intro en">To control a robot we need a formula that turns the six motor values <em>q</em> into the position and orientation of the probe. We use the <strong>modified Denavit-Hartenberg (DHM)</strong> convention of Khalil-Kleinfinger: one frame per joint, and four numbers per joint to go from one frame to the next. The tables and matrices below follow the 3D model: move a slider and watch them change.</p>
+                <p class="ot-intro fr">Pour commander un robot, il faut une formule qui transforme les six valeurs moteurs <em>q</em> en position et orientation de la sonde. On utilise la convention de <strong>Denavit-Hartenberg modifiée (DHM)</strong> de Khalil-Kleinfinger : un repère par articulation, et quatre nombres par articulation pour passer d’un repère au suivant. Les tableaux et matrices ci-dessous suivent le modèle 3D : bougez un curseur et regardez-les changer.</p>
+
+                <div class="ot-eq">
+                    <sup>j−1</sup>T<sub>j</sub> = Rot(x, α<sub>j</sub>) · Trans(x, d<sub>j</sub>) · Rot(z, θ<sub>j</sub>) · Trans(z, r<sub>j</sub>)
+                </div>
+
+                <div class="ot-grid-2">
+                    <div class="ot-card">
+                        <h3><span class="en">DHM table (live)</span><span class="fr">Table DHM (en direct)</span></h3>
+                        <div class="ot-table-wrap"><table class="ot-table ot-mono" id="dh-table"></table></div>
+                        <p class="ot-small en">σ = 1: prismatic joint, σ = 0: revolute joint. All d<sub>j</sub> and r₃ = r₄ = r₅ are zero because successive axes intersect (P1 and P2 are concurrent, all wrist axes pass through the RCM). The −90° come from the perpendicular axes P1, P2, R1. α₆ = 0 because the probe lies along the R3 axis.</p>
+                        <p class="ot-small fr">σ = 1 : articulation prismatique, σ = 0 : rotoïde. Tous les d<sub>j</sub> et r₃ = r₄ = r₅ sont nuls car les axes successifs se coupent (P1 et P2 concourants, tous les axes du poignet passent par le RCM). Les −90° viennent des axes perpendiculaires P1, P2, R1. α₆ = 0 car la sonde est portée par l’axe R3.</p>
+                    </div>
+                    <div class="ot-card">
+                        <h3><span class="en">Frames</span><span class="fr">Repères</span></h3>
+                        <p class="en">The world frame R<sub>w</sub> has its origin at the RCM when q₁ = q₂ = 0: x<sub>w</sub> along P1, y<sub>w</sub> along P2, z<sub>w</sub> up; the skin is the plane z<sub>w</sub> = 0. We choose z₁ = x<sub>w</sub>, z₂ = y<sub>w</sub>, z₃ = −z<sub>w</sub> (R1 vertical, towards the patient); z₄, z₅, z₆ are the R2, R3 and probe axes, and the origins of R₃ to R₅ are all at the RCM.</p>
+                        <p class="fr">Le repère monde R<sub>w</sub> a son origine au RCM pour q₁ = q₂ = 0 : x<sub>w</sub> selon P1, y<sub>w</sub> selon P2, z<sub>w</sub> vers le haut ; la peau est le plan z<sub>w</sub> = 0. On choisit z₁ = x<sub>w</sub>, z₂ = y<sub>w</sub>, z₃ = −z<sub>w</sub> (R1 vertical, vers le patient) ; z₄, z₅, z₆ sont les axes de R2, R3 et de la sonde, et les origines de R₃ à R₅ sont toutes au RCM.</p>
+                        <figure class="ot-fig"><img src="otelo1-wrist-axes.png" alt="Wrist axes in a regular configuration and at the central singularity" loading="lazy"><figcaption><span class="en">Wrist axes: regular configuration (q₄ = 120°) and central singularity (q₄ = 180°, R1 and R3 aligned).</span><span class="fr">Axes du poignet : configuration régulière (q₄ = 120°) et singularité centrale (q₄ = 180°, R1 et R3 alignés).</span></figcaption></figure>
+                    </div>
+                </div>
+
+                <h3 class="ot-h3"><span class="en">Forward model: from motors to probe</span><span class="fr">Modèle direct : des moteurs à la sonde</span></h3>
+                <div class="ot-grid-2">
+                    <div class="ot-card">
+                        <p class="en">Multiply the six matrices: <sup>w</sup>T₆ = Z · <sup>0</sup>T₁ · <sup>1</sup>T₂ ⋯ <sup>5</sup>T₆, with Z the constant change from R<sub>w</sub> to R₀. Thanks to the concurrent axes, position and orientation <strong>decouple</strong>:</p>
+                        <p class="fr">On multiplie les six matrices : <sup>w</sup>T₆ = Z · <sup>0</sup>T₁ · <sup>1</sup>T₂ ⋯ <sup>5</sup>T₆, avec Z le changement constant de R<sub>w</sub> vers R₀. Grâce aux axes concourants, position et orientation se <strong>découplent</strong> :</p>
+                        <div class="ot-eq sm"><sup>w</sup>p₆ = (q₁, q₂, 0)<sup>T</sup> + q₆ · u &nbsp;&nbsp; u = <sup>w</sup>z₆ <span class="en">(probe axis)</span><span class="fr">(axe sonde)</span></div>
+                        <ul class="ot-list">
+                            <li class="en">for q₆ = 0 the probe tip stays at (q₁, q₂, 0) whatever q₃, q₄, q₅: <strong>remote centre of motion</strong>;</li>
+                            <li class="fr">pour q₆ = 0 la pointe reste en (q₁, q₂, 0) quels que soient q₃, q₄, q₅ : <strong>centre de rotation déporté</strong> ;</li>
+                            <li class="en">the probe tilt θ depends <strong>only on q₄</strong>:</li>
+                            <li class="fr">l’inclinaison θ de la sonde ne dépend <strong>que de q₄</strong> :</li>
+                        </ul>
+                        <div class="ot-eq boxed">cos θ = cos²α − sin²α · cos q₄</div>
+                        <p class="ot-small en">so q₄ = 0 gives the maximum tilt 2α = 85.4° and q₄ = ±180° a probe perpendicular to the skin; q₃ sets the direction in which the probe leans and q₅ rotates the ultrasound plane.</p>
+                        <p class="ot-small fr">donc q₄ = 0 donne l’inclinaison maximale 2α = 85,4° et q₄ = ±180° une sonde perpendiculaire à la peau ; q₃ fixe la direction dans laquelle la sonde penche et q₅ tourne le plan de coupe.</p>
+                    </div>
+                    <div class="ot-card">
+                        <h4><span class="en">Probe pose <sup>w</sup>T₆ (live, mm)</span><span class="fr">Pose de la sonde <sup>w</sup>T₆ (en direct, mm)</span></h4>
+                        <div class="ot-matrix" id="m-T6"></div>
+                        <div class="ot-checks" id="fk-checks"></div>
+                    </div>
+                </div>
+
+                <h3 class="ot-h3"><span class="en">Inverse model: from the wanted probe pose back to the motors</span><span class="fr">Modèle inverse : de la pose voulue de la sonde aux moteurs</span></h3>
+                <div class="ot-grid-2">
+                    <div class="ot-card">
+                        <p class="en">This is what the robot really needs: the expert gives a probe pose, the robot must find q. Thanks to the decoupling it is analytical: the orientation gives the wrist angles, then the position gives the translations. With M = diag(1, −1, −1) · <sup>w</sup>R₆:</p>
+                        <p class="fr">C’est ce dont le robot a vraiment besoin : l’expert donne une pose de sonde, le robot doit trouver q. Grâce au découplage, c’est analytique : l’orientation donne les angles du poignet, puis la position donne les translations. Avec M = diag(1, −1, −1) · <sup>w</sup>R₆ :</p>
+                        <div class="ot-eq sm left">
+                            q₄ = ± arccos((cos²α − M₃₃) / sin²α)<br>
+                            q₃ = atan2(M₂₃, M₁₃) − atan2(−S<sub>α</sub>C<sub>α</sub>(1 + c₄), S<sub>α</sub>s₄)<br>
+                            q₅ = atan2(S<sub>α</sub>C<sub>α</sub>(1 + c₄), S<sub>α</sub>s₄) − atan2(M₃₂, M₃₁)<br>
+                            q₆ = p<sub>z</sub> / u<sub>z</sub>, &nbsp; q₁ = p<sub>x</sub> − q₆u<sub>x</sub>, &nbsp; q₂ = p<sub>y</sub> − q₆u<sub>y</sub>
+                        </div>
+                        <p class="ot-small en">Two solutions (sign of q₄, the “two aspects”). At q₄ = ±180° the R1 and R3 axes are aligned and only q₃ + q₅ is defined: that is the singularity studied below.</p>
+                        <p class="ot-small fr">Deux solutions (signe de q₄, les « deux aspects »). En q₄ = ±180° les axes R1 et R3 sont alignés et seul q₃ + q₅ est défini : c’est la singularité étudiée plus bas.</p>
+                    </div>
+                    <div class="ot-card">
+                        <h4><span class="en">Round trip check (live)</span><span class="fr">Vérification aller-retour (en direct)</span></h4>
+                        <p class="ot-small en">Forward model on the current q, then inverse model on the result: we must get q back.</p>
+                        <p class="ot-small fr">Modèle direct sur le q actuel, puis modèle inverse sur le résultat : on doit retrouver q.</p>
+                        <div class="ot-table-wrap"><table class="ot-table ot-mono" id="ik-table"></table></div>
+                        <p class="ot-small en">In MATLAB (Appendix A of the report), for q = (10 mm, −15 mm, 30°, 120°, −40°, 5 mm) the matrix gives a tilt of 39.64°, the formula gives 39.64°, and the inverse model gives back exactly the initial joint values. Click <em>Report test pose</em> above to reproduce it.</p>
+                        <p class="ot-small fr">Sous MATLAB (annexe A du rapport), pour q = (10 mm, −15 mm, 30°, 120°, −40°, 5 mm) la matrice donne une inclinaison de 39,64°, la formule 39,64°, et le modèle inverse redonne exactement les valeurs articulaires de départ. Cliquez sur <em>Pose du rapport</em> en haut pour le reproduire.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= JACOBIAN ================= -->
+        <section class="ot-section" id="ot-jacobian">
+            <div class="container">
+                <p class="ot-kicker">05</p>
+                <h2><span class="en">Kinematics: how fast must each motor turn?</span><span class="fr">Cinématique : à quelle vitesse chaque moteur doit-il tourner ?</span></h2>
+                <p class="ot-intro en">The geometric model answers “<em>where</em> is the probe?”. But in teleoperation the expert sends a continuous gesture, so the robot must know <em>how fast</em> to turn each motor at every instant. The <strong>Jacobian</strong> J is the 6 × 6 matrix that links motor speeds to probe speed. The controller uses it the other way round, which is only possible when det J ≠ 0.</p>
+                <p class="ot-intro fr">Le modèle géométrique répond à « <em>où</em> est la sonde ? ». Mais en téléopération l’expert envoie un geste continu : le robot doit savoir à chaque instant <em>à quelle vitesse</em> faire tourner chaque moteur. La <strong>jacobienne</strong> J est la matrice 6 × 6 qui relie la vitesse des moteurs à la vitesse de la sonde. La commande l’utilise dans l’autre sens, ce qui n’est possible que si det J ≠ 0.</p>
+                <div class="ot-eq">ẋ = J(q) · q̇ &nbsp;&nbsp;&nbsp; ẋ = (v, ω) &nbsp;&nbsp;&nbsp; ⟹ &nbsp;&nbsp; q̇ = J<sup>−1</sup> · ẋ</div>
+
+                <div class="ot-grid-2">
+                    <div class="ot-card">
+                        <h3><span class="en">How each column is built</span><span class="fr">Comment chaque colonne est construite</span></h3>
+                        <p class="en">Column j of J is the probe velocity when only joint j moves at unit speed:</p>
+                        <p class="fr">La colonne j de J est la vitesse de la sonde quand seule l’articulation j bouge à vitesse unité :</p>
+                        <ul class="ot-list">
+                            <li><span class="en"><b>prismatic</b>: (z<sub>j</sub> ; 0), a slide moves the tip but does not rotate the probe;</span><span class="fr"><b>prismatique</b> : (z<sub>j</sub> ; 0), une glissière déplace la pointe sans tourner la sonde ;</span></li>
+                            <li><span class="en"><b>revolute</b>: (z<sub>j</sub> × (p − O<sub>j</sub>) ; z<sub>j</sub>), because the tip velocity is v = ω × r.</span><span class="fr"><b>rotoïde</b> : (z<sub>j</sub> × (p − O<sub>j</sub>) ; z<sub>j</sub>), car la vitesse de la pointe est v = ω × r.</span></li>
+                        </ul>
+                        <div class="ot-eq sm">J = [ x<sub>w</sub> &nbsp; y<sub>w</sub> &nbsp; z₃×q₆u &nbsp; z₄×q₆u &nbsp; 0 &nbsp; u ; &nbsp; 0 &nbsp; 0 &nbsp; z₃ &nbsp; z₄ &nbsp; u &nbsp; 0 ]</div>
+                        <p class="en">The zeros under the prismatic columns make J block-triangular, so its determinant has a simple closed form that depends only on α and q₄:</p>
+                        <p class="fr">Les zéros sous les colonnes prismatiques rendent J triangulaire par blocs : son déterminant a une forme simple qui ne dépend que de α et q₄ :</p>
+                        <div class="ot-eq boxed">det J = det J<sub>ω</sub> · cos θ = sin²α · sin q₄ · (cos²α − sin²α · cos q₄)</div>
+                    </div>
+                    <div class="ot-card">
+                        <h3><span class="en">Jacobian J (live)</span><span class="fr">Jacobienne J (en direct)</span></h3>
+                        <div class="ot-matrix j6" id="m-J"></div>
+                        <div class="ot-checks" id="j-checks"></div>
+                        <p class="ot-small en">Columns: P1, P2, R1, R2, R3, P3. Rows: v<sub>x</sub>, v<sub>y</sub>, v<sub>z</sub> (mm/s per unit speed) then ω<sub>x</sub>, ω<sub>y</sub>, ω<sub>z</sub>. At the report pose, MATLAB gives det J = 0.3067 for both the numerical and the closed-form value.</p>
+                        <p class="ot-small fr">Colonnes : P1, P2, R1, R2, R3, P3. Lignes : v<sub>x</sub>, v<sub>y</sub>, v<sub>z</sub> (mm/s par vitesse unité) puis ω<sub>x</sub>, ω<sub>y</sub>, ω<sub>z</sub>. À la pose du rapport, MATLAB donne det J = 0,3067 en numérique comme avec la formule.</p>
+                    </div>
+                </div>
+
+                <div class="ot-card ot-mt">
+                    <h3><span class="en">det J as a function of q₄ (computed in your browser)</span><span class="fr">det J en fonction de q₄ (calculé dans votre navigateur)</span></h3>
+                    <div class="ot-plot-wrap"><canvas id="plot-det" width="1000" height="320" aria-label="det J versus q4"></canvas><div class="ot-plot-tip" id="tip-det" hidden></div></div>
+                    <p class="ot-small en">The vertical line is the current q₄ of the 3D robot; hover the curve to read values. det J = 0 at q₄ = −180°, 0° and 180° (red dots): these are the singularities. With α = 42.7° the factor cos θ never vanishes: it would need cos q₄ = 1/tan²α = 1.17 &gt; 1. A probe parallel to the skin is only possible for α &gt; 45°.</p>
+                    <p class="ot-small fr">La ligne verticale est le q₄ actuel du robot 3D ; survolez la courbe pour lire les valeurs. det J = 0 en q₄ = −180°, 0° et 180° (points rouges) : ce sont les singularités. Avec α = 42,7° le facteur cos θ ne s’annule jamais : il faudrait cos q₄ = 1/tan²α = 1,17 &gt; 1. Une sonde parallèle à la peau n’est possible que pour α &gt; 45°.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SINGULARITY ================= -->
+        <section class="ot-section alt" id="ot-singularity">
+            <div class="container">
+                <p class="ot-kicker">06</p>
+                <h2><span class="en">Singularities: where the robot loses a movement</span><span class="fr">Singularités : là où le robot perd un mouvement</span></h2>
+
+                <div class="ot-grid-2">
+                    <div class="ot-card ot-sing central">
+                        <h3><i class='bx bx-error-circle'></i> <span class="en">Central singularity, q₄ = ±180°</span><span class="fr">Singularité centrale, q₄ = ±180°</span></h3>
+                        <p class="en">The probe is <strong>perpendicular to the skin</strong>. The probe axis z₅ is aligned with the R1 axis z₃, so R1 and R3 make the same rotation and one rotation is lost: only q₃ + q₅ matters. The problem: this is the position sonographers use the most.</p>
+                        <p class="fr">La sonde est <strong>perpendiculaire à la peau</strong>. L’axe de la sonde z₅ est aligné avec l’axe de R1 z₃ : R1 et R3 font la même rotation et une rotation est perdue, seul q₃ + q₅ compte. Le problème : c’est la position la plus utilisée par les échographistes.</p>
+                        <button class="btn btn-sm btn-outline" data-preset="perp" data-scroll><i class='bx bx-cube'></i> <span class="en">Show in 3D</span><span class="fr">Voir en 3D</span></button>
+                    </div>
+                    <div class="ot-card ot-sing peripheral">
+                        <h3><i class='bx bx-error'></i> <span class="en">Peripheral singularity, q₄ = 0</span><span class="fr">Singularité périphérique, q₄ = 0</span></h3>
+                        <p class="en">Maximum tilt 2α = 85.4°: the three wrist axes are in the same plane, at the edge of the workspace. The probe cannot tilt further in that direction. It is rarely used in practice (probe tilts are usually below 25°, up to 60°).</p>
+                        <p class="fr">Inclinaison maximale 2α = 85,4° : les trois axes du poignet sont dans un même plan, au bord de l’espace de travail. La sonde ne peut pas s’incliner davantage dans cette direction. Peu utilisée en pratique (inclinaisons habituellement inférieures à 25°, jusqu’à 60°).</p>
+                        <button class="btn btn-sm btn-outline" data-preset="max" data-scroll><i class='bx bx-cube'></i> <span class="en">Show in 3D</span><span class="fr">Voir en 3D</span></button>
+                    </div>
+                </div>
+
+                <h3 class="ot-h3"><span class="en">Same gesture, very different motor speeds</span><span class="fr">Même geste, vitesses moteurs très différentes</span></h3>
+                <div class="ot-grid-2">
+                    <div class="ot-card">
+                        <p class="en">The expert turns the probe at a calm 0.1 rad/s about x<sub>w</sub>. How fast must the three wrist motors turn? We solve q̇ = J<sup>−1</sup>ẋ for each distance to the singularity.</p>
+                        <p class="fr">L’expert tourne la sonde à 0,1 rad/s autour de x<sub>w</sub>, un geste calme. À quelle vitesse les trois moteurs du poignet doivent-ils tourner ? On résout q̇ = J<sup>−1</sup>ẋ pour chaque distance à la singularité.</p>
+                        <label class="ot-range"><span><span class="en">Distance to the singularity, 180° − q₄</span><span class="fr">Distance à la singularité, 180° − q₄</span> <b id="dist-v">10°</b></span><input type="range" id="dist" min="0.5" max="90" step="0.5" value="10"></label>
+                        <div class="ot-gauge"><div class="ot-gauge-bar" id="gauge-bar"></div></div>
+                        <p class="ot-gauge-read"><b id="gauge-rate">–</b> <span class="en">rad/s for the wrist motors</span><span class="fr">rad/s pour les moteurs du poignet</span> · <b id="gauge-x">–</b> <span class="en">times the speed at q₄ = 90°</span><span class="fr">fois la vitesse à q₄ = 90°</span></p>
+                        <p class="ot-small en">Result of the report: 0.18 rad/s at q₄ = 90°, but 11.95 rad/s at 1° from the singularity, about <strong>65 times faster</strong> for the same hand gesture.</p>
+                        <p class="ot-small fr">Résultat du rapport : 0,18 rad/s en q₄ = 90°, mais 11,95 rad/s à 1° de la singularité, environ <strong>65 fois plus vite</strong> pour le même geste de la main.</p>
+                    </div>
+                    <div class="ot-card">
+                        <div class="ot-plot-wrap"><canvas id="plot-rate" width="800" height="380" aria-label="Wrist joint rate versus distance to singularity"></canvas><div class="ot-plot-tip" id="tip-rate" hidden></div></div>
+                    </div>
+                </div>
+
+                <h3 class="ot-h3"><span class="en">Dexterity of the wrist and the choice of α</span><span class="fr">Dextérité du poignet et choix de α</span></h3>
+                <div class="ot-grid-2">
+                    <div class="ot-card">
+                        <div class="ot-plot-wrap"><canvas id="plot-cond" width="800" height="380" aria-label="Inverse condition number versus tilt for three alpha values"></canvas><div class="ot-plot-tip" id="tip-cond" hidden></div></div>
+                        <div class="ot-legend" id="legend-cond"></div>
+                    </div>
+                    <div class="ot-card">
+                        <p class="en">The dexterity of the wrist is measured by the inverse condition number 1/κ of the orientation block J<sub>ω</sub> (no units, 1 = perfect, 0 = singular). We call the wrist “well conditioned” when 1/κ ≥ 0.1.</p>
+                        <p class="fr">La dextérité du poignet se mesure par l’inverse du conditionnement 1/κ du bloc d’orientation J<sub>ω</sub> (sans unité, 1 = parfait, 0 = singulier). On dit le poignet « bien conditionné » quand 1/κ ≥ 0,1.</p>
+                        <div class="ot-table-wrap"><table class="ot-table" id="cond-table"></table></div>
+                        <p class="ot-small en">A larger α gives a much wider useful range of tilts. This supports α = 42.7° (Al Bassit et al.), whereas α = π/6 is reported for the first prototype (Courrèges). The map below shows the same quantity for every probe direction.</p>
+                        <p class="ot-small fr">Un α plus grand donne une plage d’inclinaisons utile bien plus large. Cela justifie α = 42,7° (Al Bassit et al.), alors que α = π/6 est indiqué pour le premier prototype (Courrèges). La carte ci-dessous montre la même grandeur pour chaque direction de sonde.</p>
+                        <figure class="ot-fig"><img src="otelo1-dexterity-map.png" alt="Probe directions seen from above coloured by 1/kappa" loading="lazy"><figcaption><span class="en">Probe directions seen from above, coloured by 1/κ (report, Fig. 6): the centre is the central singularity.</span><span class="fr">Directions de la sonde vues de dessus, colorées par 1/κ (rapport, fig. 6) : le centre est la singularité centrale.</span></figcaption></figure>
+                    </div>
+                </div>
+
+                <h3 class="ot-h3"><span class="en">What it means for the patient, and how to fix it</span><span class="fr">Ce que cela change pour le patient, et comment y remédier</span></h3>
+                <p class="ot-intro en">Close to the perpendicular position, a small hand motion of the expert can cause a fast, jerky rotation of the wrist. The image becomes unstable, the patient may feel discomfort, and the motor limits can be exceeded. With a satellite delay the expert cannot correct this in time, so <strong>the singularity must be handled on the robot side</strong>. Press <em>Cross the singularity</em> in the 3D lab to see it. Four ways to do it:</p>
+                <p class="ot-intro fr">Près de la position perpendiculaire, un petit mouvement de la main de l’expert peut provoquer une rotation rapide et saccadée du poignet. L’image devient instable, le patient peut être gêné et les limites des moteurs peuvent être dépassées. Avec un retard satellite, l’expert ne peut pas corriger à temps : <strong>la singularité doit être gérée côté robot</strong>. Appuyez sur <em>Traverser la singularité</em> dans le labo 3D pour le voir. Quatre solutions :</p>
+                <div class="ot-fixes">
+                    <div class="ot-fix"><b>1</b><p class="en">Limit the joint rates of the wrist motors.</p><p class="fr">Limiter les vitesses articulaires des moteurs du poignet.</p></div>
+                    <div class="ot-fix"><b>2</b><p class="en">Near q₄ = ±180°, use only R1 or R3 (they are redundant there) and accept a small orientation error, which is acceptable because echography is non-invasive.</p><p class="fr">Près de q₄ = ±180°, n’utiliser que R1 ou R3 (redondants à cet endroit) et accepter une petite erreur d’orientation, acceptable car l’échographie est non invasive.</p></div>
+                    <div class="ot-fix"><b>3</b><p class="en">Turn the probe by less than 5° in the image plane to stay away from the singular point.</p><p class="fr">Tourner la sonde de moins de 5° dans le plan de coupe pour rester loin du point singulier.</p></div>
+                    <div class="ot-fix"><b>4</b><p class="en">Change the mechanics, as was done for OTELO 2.</p><p class="fr">Changer la mécanique, comme pour OTELO 2.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ADVANTAGES / LIMITS ================= -->
+        <section class="ot-section" id="ot-limits">
+            <div class="container">
+                <p class="ot-kicker">07</p>
+                <h2><span class="en">Advantages and limits</span><span class="fr">Avantages et limites</span></h2>
+                <div class="ot-grid-2">
+                    <div class="ot-card ot-pro">
+                        <h3><i class='bx bx-check-circle'></i> <span class="en">Advantages</span><span class="fr">Avantages</span></h3>
+                        <ul class="ot-list">
+                            <li><span class="en">The spherical wrist with a remote centre of motion reproduces the sonographer’s gesture: the probe pivots about the contact point without moving it.</span><span class="fr">Le poignet sphérique à centre de rotation déporté reproduit le geste de l’échographiste : la sonde pivote autour du point de contact sans le déplacer.</span></li>
+                            <li><span class="en">α = 42.7° gives a large tilt (85.4°) and a well-conditioned wrist.</span><span class="fr">α = 42,7° donne une grande inclinaison (85,4°) et un poignet bien conditionné.</span></li>
+                            <li><span class="en">Concurrent axes decouple position and orientation: simple geometric model, analytical inverse model.</span><span class="fr">Les axes concourants découplent position et orientation : modèle géométrique simple, modèle inverse analytique.</span></li>
+                            <li><span class="en">J is block-triangular and det J has a closed form that gives every singularity exactly; the same DH table is used for both models, so they are consistent.</span><span class="fr">J est triangulaire par blocs et det J a une forme fermée qui donne exactement chaque singularité ; la même table DH sert aux deux modèles, ils sont donc cohérents.</span></li>
+                        </ul>
+                    </div>
+                    <div class="ot-card ot-con">
+                        <h3><i class='bx bx-info-circle'></i> <span class="en">Limits</span><span class="fr">Limites</span></h3>
+                        <ul class="ot-list">
+                            <li><span class="en">The central singularity lies on the most used probe position.</span><span class="fr">La singularité centrale se trouve sur la position de sonde la plus utilisée.</span></li>
+                            <li><span class="en">The models are purely geometric and kinematic: they ignore backlash, deformations, joint limits, the softness of the skin and patient motion (breathing).</span><span class="fr">Les modèles sont purement géométriques et cinématiques : ils ignorent le jeu, les déformations, les butées, la souplesse de la peau et les mouvements du patient (respiration).</span></li>
+                            <li><span class="en">The communication delay is not modelled.</span><span class="fr">Le retard de communication n’est pas modélisé.</span></li>
+                            <li><span class="en">The sign of some DH parameters depends on the chosen x directions, so the same table must be kept everywhere.</span><span class="fr">Le signe de certains paramètres DH dépend des directions x choisies : il faut garder la même table partout.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= GLOSSARY ================= -->
+        <section class="ot-section alt" id="ot-glossary">
+            <div class="container">
+                <p class="ot-kicker">08</p>
+                <h2><span class="en">Glossary: the difficult words</span><span class="fr">Lexique : les mots difficiles</span></h2>
+                <dl class="ot-glossary">
+                    <div><dt><span class="en">Echography / ultrasound</span><span class="fr">Échographie</span></dt><dd><span class="en">Medical imaging with high-frequency sound waves; the probe sends them and listens to the echoes.</span><span class="fr">Imagerie médicale par ultrasons ; la sonde les émet et écoute les échos.</span></dd></div>
+                    <div><dt><span class="en">Teleoperation</span><span class="fr">Téléopération</span></dt><dd><span class="en">Controlling a robot from a distance. The operator’s device is the master, the robot is the slave.</span><span class="fr">Piloter un robot à distance. Le dispositif de l’opérateur est le maître, le robot l’esclave.</span></dd></div>
+                    <div><dt><span class="en">DOF</span><span class="fr">DDL</span></dt><dd><span class="en">Degree of freedom: one independent motion (one motor here). OTELO 1 has 6.</span><span class="fr">Degré de liberté : un mouvement indépendant (un moteur ici). OTELO 1 en a 6.</span></dd></div>
+                    <div><dt><span class="en">Prismatic / revolute joint</span><span class="fr">Liaison prismatique / rotoïde</span></dt><dd><span class="en">A joint that slides (P) or turns (R).</span><span class="fr">Une articulation qui glisse (P) ou qui tourne (R).</span></dd></div>
+                    <div><dt><span class="en">Spherical wrist</span><span class="fr">Poignet sphérique</span></dt><dd><span class="en">Three rotation axes that meet at one point.</span><span class="fr">Trois axes de rotation qui se coupent en un point.</span></dd></div>
+                    <div><dt>RCM</dt><dd><span class="en">Remote centre of motion: the point (here on the skin) about which the probe pivots without moving it.</span><span class="fr">Centre de rotation déporté : le point (ici sur la peau) autour duquel la sonde pivote sans le déplacer.</span></dd></div>
+                    <div><dt><span class="en">Joint space / task space</span><span class="fr">Espace articulaire / opérationnel</span></dt><dd><span class="en">Talking in motor values (q) vs. in probe position and orientation.</span><span class="fr">Parler en valeurs moteurs (q) ou en position et orientation de la sonde.</span></dd></div>
+                    <div><dt><span class="en">DH / DHM</span><span class="fr">DH / DHM</span></dt><dd><span class="en">(Modified) Denavit-Hartenberg: a standard way to place one frame per joint and describe a robot with 4 numbers per joint.</span><span class="fr">Denavit-Hartenberg (modifiée) : façon standard de placer un repère par articulation et de décrire un robot avec 4 nombres par articulation.</span></dd></div>
+                    <div><dt><span class="en">Forward / inverse model</span><span class="fr">Modèle direct / inverse</span></dt><dd><span class="en">Motors → probe pose, and probe pose → motors.</span><span class="fr">Moteurs → pose de la sonde, et pose de la sonde → moteurs.</span></dd></div>
+                    <div><dt><span class="en">Jacobian</span><span class="fr">Jacobienne</span></dt><dd><span class="en">The matrix that links motor speeds to probe speeds.</span><span class="fr">La matrice qui relie la vitesse des moteurs à celle de la sonde.</span></dd></div>
+                    <div><dt><span class="en">Singularity</span><span class="fr">Singularité</span></dt><dd><span class="en">A configuration where det J = 0: the robot locally loses a direction of motion and some motor speeds blow up.</span><span class="fr">Configuration où det J = 0 : le robot perd localement une direction de mouvement et certaines vitesses moteurs explosent.</span></dd></div>
+                    <div><dt><span class="en">Condition number κ</span><span class="fr">Conditionnement κ</span></dt><dd><span class="en">Ratio of the largest to the smallest singular value of a matrix. 1/κ near 1: the wrist moves equally well in all directions; near 0: almost singular.</span><span class="fr">Rapport de la plus grande à la plus petite valeur singulière d’une matrice. 1/κ proche de 1 : le poignet bouge aussi bien dans toutes les directions ; proche de 0 : presque singulier.</span></dd></div>
+                    <div><dt><span class="en">Latency / jitter / RTT</span><span class="fr">Latence / gigue / RTT</span></dt><dd><span class="en">Delay of the network, its variation, and the round-trip time of a message.</span><span class="fr">Retard du réseau, sa variation, et le temps d’aller-retour d’un message.</span></dd></div>
+                </dl>
+            </div>
+        </section>
+
+        <!-- ================= RESOURCES ================= -->
+        <section class="ot-section" id="ot-resources">
+            <div class="container">
+                <p class="ot-kicker">09</p>
+                <h2><span class="en">Resources, team and references</span><span class="fr">Ressources, équipe et références</span></h2>
+                <div class="ot-grid-2">
+                    <div class="ot-card">
+                        <h3><i class='bx bx-download'></i> <span class="en">Downloads</span><span class="fr">Téléchargements</span></h3>
+                        <ul class="ot-downloads">
+                            <li><a href="rapport-otelo1-robot-tele-echographie.pdf" target="_blank" rel="noopener"><i class='bx bxs-file-pdf'></i> <span class="en">Group report (PDF, 11 pages)</span><span class="fr">Rapport de groupe (PDF, 11 pages)</span></a></li>
+                            <li><a href="otelo1_jacobian.m" download><i class='bx bx-code-alt'></i> otelo1_jacobian.m <span class="ot-small"><span class="en">– function that builds J from the DH table</span><span class="fr">– fonction qui construit J à partir de la table DH</span></span></a></li>
+                            <li><a href="otelo1_kinematics.m" download><i class='bx bx-code-alt'></i> otelo1_kinematics.m <span class="ot-small"><span class="en">– script: det J, singularities, dexterity, wrist rates</span><span class="fr">– script : det J, singularités, dextérité, vitesses du poignet</span></span></a></li>
+                        </ul>
+                        <h3 class="ot-mt"><i class='bx bx-group'></i> <span class="en">Team</span><span class="fr">Équipe</span></h3>
+                        <p class="en">Group report, Medical Robotics, M2 MARS / EMINENT, Polytech Orléans – Université d’Orléans. Prepared by Souad Elkhataby, <strong>Aya Briksine</strong>, Sirine Basti, Wijdene Chaftar and Mahmud Shoyeb; supervised by Prof. Pierre Vieyres. My part: kinematics, Jacobian and singularities (Section 6 and its MATLAB program).</p>
+                        <p class="fr">Rapport de groupe, Robotique médicale, M2 MARS / EMINENT, Polytech Orléans – Université d’Orléans. Rédigé par Souad Elkhataby, <strong>Aya Briksine</strong>, Sirine Basti, Wijdene Chaftar et Mahmud Shoyeb ; encadré par le Pr Pierre Vieyres. Ma partie : cinématique, jacobienne et singularités (section 6 et son programme MATLAB).</p>
+                    </div>
+                    <div class="ot-card">
+                        <h3><i class='bx bx-images'></i> <span class="en">MATLAB figures from the report</span><span class="fr">Figures MATLAB du rapport</span></h3>
+                        <div class="ot-figs">
+                            <figure class="ot-fig"><img src="otelo1-detj.png" alt="det J as a function of q4" loading="lazy"><figcaption>det J (q₄)</figcaption></figure>
+                            <figure class="ot-fig"><img src="otelo1-wrist-rates.png" alt="Wrist joint rate versus distance to singularity" loading="lazy"><figcaption><span class="en">Wrist joint rate near the singularity</span><span class="fr">Vitesse du poignet près de la singularité</span></figcaption></figure>
+                        </div>
+                    </div>
+                </div>
+                <details class="ot-card ot-refs ot-mt">
+                    <summary><span class="en">References (11)</span><span class="fr">Références (11)</span></summary>
+                    <ol>
+                        <li>G. A. Triantafyllidis, N. Thomos, C. Canero, P. Vieyres, M. G. Strintzis, “A user interface for mobile robotized tele-echography,” <em>Nucl. Instrum. Methods Phys. Res. A</em>, 569(2), 645–648, 2006.</li>
+                        <li>G. Charron, A. Fonte, P. Vieyres, P. Fraisse, L. Al Bassit, C. Novales, “The tele-echography medical robot OTELO2: teleoperated with a multi level architecture using trinomial protocol,” ICINCO 2007, 52–58.</li>
+                        <li>S. Avgousti, E. G. Christoforou, A. S. Panayides, S. Voskarides, C. Novales, L. Nouaille, C. S. Pattichis, P. Vieyres, “Medical telerobotic systems: current status and future trends,” <em>BioMed. Eng. OnLine</em>, 15, 96, 2016.</li>
+                        <li>P. Vieyres, G. Poisson, F. Courrèges, O. Mérigeaux, P. Arbeille, “The TERESA project: from space research to ground tele-echography,” <em>Industrial Robot</em>, 30(1), 77–82, 2003.</li>
+                        <li>S. Avgousti et al., “A predictive control approach and interactive GUI to enhance distal environment rendering during robotized tele-echography,” IEEE BIBE 2012.</li>
+                        <li>F. Conti, J. Park, O. Khatib, “Interface design and control strategies for a robot assisted ultrasonic examination system,” Stanford AI Lab, ISER 2010.</li>
+                        <li>M. Mitsuishi et al., “Tele-echography system using a seven-degree-of-freedom robotic manipulator,” University of Tokyo.</li>
+                        <li>L. Al Bassit, G. Poisson, P. Vieyres, “Kinematics of a dedicated 6DOF robot for tele-echography,” ICAR 2003, Coimbra, 906–910.</li>
+                        <li>P. Vieyres, G. Poisson, F. Courrèges, N. Smith-Guerin, C. Novales, P. Arbeille, “A tele-operated robotic system for mobile tele-echography: the OTELO project,” in <em>M-Health: Emerging Mobile Health Systems</em>, Springer, 461–473, 2006.</li>
+                        <li>W. Khalil, E. Dombre, <em>Modeling, Identification and Control of Robots</em>, Hermes Penton Science, 2002.</li>
+                        <li>F. Courrèges, PhD thesis on the control of the TERESA and OTELO tele-echography robots, Université d’Orléans, 2003.</li>
+                    </ol>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>© <span id="year">2026</span> Aya Briksine. All rights reserved.</p>
+            <div class="socials socials-sm">
+                <a href="https://www.linkedin.com/in/aya-briksine/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class='bx bxl-linkedin'></i></a>
+                <a href="https://github.com/aya12bri" target="_blank" rel="noopener" aria-label="GitHub"><i class='bx bxl-github'></i></a>
+            </div>
+            <a href="#" class="back-top" aria-label="Back to top"><i class='bx bx-up-arrow-alt'></i></a>
+        </div>
+    </footer>
+
+    <script src="script.js?v=73"></script>
+    <script src="translations.js?v=68"></script>
+    <script type="module" src="otelo1.js?v=1"></script>
+</body>
+</html>
