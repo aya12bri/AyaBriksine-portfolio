@@ -1857,9 +1857,21 @@ h3 {
     transform: none;
 }
 
+/* Lenis (motion.js) does the smoothing itself; native smooth scrolling would fight it */
+html.lenis {
+    scroll-behavior: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
+    }
+
+    /* no fade or slide: content is simply there */
+    .js .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
     }
 }
 
