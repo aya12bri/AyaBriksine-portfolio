@@ -74,7 +74,7 @@ const projects = [
         code: true,
         demo: 'otelo1.html',
         demoLabel: { en: 'Open the interactive 3D page', fr: 'Ouvrir la page 3D interactive' },
-        image: 'otelo1-robot.jpg',
+        image: 'otelo1-photo-front.jpg',
         pdf: 'rapport-otelo1-robot-tele-echographie.pdf',
         downloads: [
             { file: 'otelo1_jacobian.m', icon: 'bx-code-alt', label: { en: 'MATLAB function: Jacobian from the DH table (.m)', fr: 'Fonction MATLAB : jacobienne à partir de la table DH (.m)' } },
@@ -118,7 +118,10 @@ const projects = [
             fr: 'La table DH, les modèles direct et inverse et la jacobienne sont cohérents (le modèle inverse redonne les valeurs articulaires, J correspond aux différences finies à 1e-6 près). La singularité centrale se trouve sur la position de sonde la plus utilisée : elle doit être gérée côté robot, surtout avec un retard satellite.'
         },
         gallery: [
-            { src: 'otelo1-robot.jpg', caption: { en: 'OTELO 1 (picture from the report cover)', fr: 'OTELO 1 (image de la couverture du rapport)' } },
+            { src: 'otelo1-photo-front.jpg', caption: { en: 'The real OTELO 1, held by its handle rods above the white ring', fr: 'Le vrai OTELO 1, tenu par ses tiges au-dessus de l’anneau blanc' } },
+            { src: 'otelo1-photo-side.jpg', caption: { en: 'Side view: housing, spherical wrist and brass probe holder', fr: 'Vue de côté : boîtier, poignet sphérique et support de sonde en laiton' } },
+            { src: 'otelo1-photo-inside.jpg', caption: { en: 'Inside the housing: slides P1/P2, lead screw and position sensor', fr: 'Dans le boîtier : glissières P1/P2, vis et capteur de position' } },
+            { src: 'otelo1-photo-motor.jpg', caption: { en: 'Wrist close-up: R2 motor and Harmonic Drive motor', fr: 'Gros plan du poignet : moteur R2 et moteur Harmonic Drive' } },
             { src: 'otelo1-wrist-axes.png', caption: { en: 'Wrist axes: regular configuration and central singularity', fr: 'Axes du poignet : configuration régulière et singularité centrale' } },
             { src: 'otelo1-detj.png', caption: { en: 'det J as a function of q₄: zeros at −180°, 0° and 180°', fr: 'det J en fonction de q₄ : zéros en −180°, 0° et 180°' } },
             { src: 'otelo1-dexterity-map.png', caption: { en: 'Probe directions seen from above, coloured by the wrist dexterity 1/κ', fr: 'Directions de la sonde vues de dessus, colorées par la dextérité du poignet 1/κ' } },

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTELO 1 – the real robot in photos | Aya Briksine</title>
+    <meta name="description" content="Annotated photos of the real OTELO 1 tele-echography robot: housing, slides, spherical wrist, Harmonic Drive motor, brass probe holder and support ring.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Aya Briksine">
+    <meta property="og:title" content="OTELO 1 – the real robot in photos">
+    <meta property="og:description" content="Annotated photos of the OTELO 1 tele-echography robot, part by part.">
+    <meta property="og:image" content="https://ayabriksine.com/otelo1-photo-front.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="stylesheet" href="style.css?v=91">
+    <link rel="stylesheet" href="otelo1.css?v=2">
+    <script>
+        document.documentElement.classList.add('js');
+        document.documentElement.classList.add('light-mode');
+        try { if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.remove('light-mode'); } catch (e) {}
+        try { if (localStorage.getItem('lang') === 'fr') document.documentElement.lang = 'fr'; } catch (e) {}
+    </script>
+</head>
+<body class="project-page otelo-page" data-own-title>
+
+    <header class="header project-header" id="header">
+        <div class="container header-inner">
+            <a href="index.html#home" class="logo" aria-label="Aya Briksine"><svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><path class="lm-hex" d="M24 2.5 43 13.250v21.500L24 45.500 5 34.750v-21.500z"/><path class="lm-a" d="M14.500 35 24 13l9.500 22M18.600 28.500h10.800"/><circle class="lm-joint" cx="24" cy="12.500" r="4.200"/><circle class="lm-pin" cx="24" cy="12.500" r="1.400"/></svg><span class="logo-text">Aya<span>.</span>Briksine</span></a>
+            <nav class="navbar" id="navbar">
+                <a href="otelo1.html"><span class="en">3D lab</span><span class="fr">Labo 3D</span></a>
+                <a href="otelo1-photos.html" class="active"><span class="en">Real robot</span><span class="fr">Robot réel</span></a>
+                <a href="#ph-map"><span class="en">Photo → 3D</span><span class="fr">Photo → 3D</span></a>
+                <a href="project.html?id=otelo1-tele-echography"><span class="en">Project page</span><span class="fr">Fiche projet</span></a>
+            </nav>
+            <div class="header-actions">
+                <a href="otelo1.html" class="back-link"><span aria-hidden="true">←</span><span><span class="en">3D lab</span><span class="fr">Labo 3D</span></span></a>
+                <button class="icon-btn lang-toggle" id="lang-toggle" aria-label="Passer en français">FR</button>
+                <button class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to light mode"><i class='bx bx-sun'></i></button>
+                <button class="icon-btn menu-toggle" id="menu-icon" aria-label="Open menu" aria-expanded="false" aria-controls="navbar"><i class='bx bx-menu'></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main data-no-translate>
+        <section class="ot-hero">
+            <div class="container">
+                <p class="ot-eyebrow"><span class="en">OTELO 1 · Polytech Orléans robotics lab</span><span class="fr">OTELO 1 · Labo de robotique de Polytech Orléans</span></p>
+                <h1><span class="en">The real robot</span><span class="fr">Le robot réel</span> <span class="ot-h1-sub"><span class="en">photos we took in class, explained part by part</span><span class="fr">photos prises en cours, expliquées pièce par pièce</span></span></h1>
+                <p class="ot-lead en">Hover or tap a number to find a part on the photo. Every part here also exists in the <a href="otelo1.html">interactive 3D model</a>, which was rebuilt from these photos: same pale green housing, pink anodised wrist, brass probe holder, white ring and handle rods.</p>
+                <p class="ot-lead fr">Survolez ou touchez un numéro pour trouver une pièce sur la photo. Chaque pièce existe aussi dans le <a href="otelo1.html">modèle 3D interactif</a>, reconstruit à partir de ces photos : même boîtier vert pâle, poignet anodisé rose, support de sonde en laiton, anneau blanc et tiges-poignées.</p>
+                <div class="ot-presets ph-cta">
+                    <a class="btn btn-primary" href="otelo1.html"><i class='bx bx-cube'></i> <span class="en">Open the 3D lab</span><span class="fr">Ouvrir le labo 3D</span></a>
+                    <a class="btn btn-outline" href="#ph-map"><i class='bx bx-transfer'></i> <span class="en">Photo → 3D model</span><span class="fr">Photo → modèle 3D</span></a>
+                </div>
+            </div>
+        </section>
+
+        <section class="ot-section ph-section">
+            <div class="container" id="ph-list"></div>
+        </section>
+
+        <section class="ot-section alt" id="ph-map">
+            <div class="container">
+                <h2><span class="en">From the photo to the 3D model and the kinematics</span><span class="fr">De la photo au modèle 3D et à la cinématique</span></h2>
+                <div class="ot-table-wrap">
+                    <table class="ot-table">
+                        <thead><tr><th><span class="en">Real part</span><span class="fr">Pièce réelle</span></th><th><span class="en">Joint</span><span class="fr">Articulation</span></th><th><span class="en">What it does</span><span class="fr">Rôle</span></th><th><span class="en">In the model</span><span class="fr">Dans le modèle</span></th></tr></thead>
+                        <tbody>
+                            <tr><td><span class="en">Slides inside the housing (lead screw, guide shafts, sensor)</span><span class="fr">Glissières dans le boîtier (vis, arbres, capteur)</span></td><td>P1, P2</td><td><span class="en">Place the contact point on the skin (5 cm each)</span><span class="fr">Placent le point de contact sur la peau (5 cm chacune)</span></td><td>q₁, q₂ · σ = 1</td></tr>
+                            <tr><td><span class="en">Pink motor under the housing</span><span class="fr">Moteur rose sous le boîtier</span></td><td>R1</td><td><span class="en">Direction in which the probe leans</span><span class="fr">Direction dans laquelle la sonde penche</span></td><td>q₃ · z₃ = −z<sub>w</sub></td></tr>
+                            <tr><td><span class="en">L-bracket + big cylinder</span><span class="fr">Équerre + gros cylindre</span></td><td>R2</td><td><span class="en">Probe tilt θ (0° to 85.4°)</span><span class="fr">Inclinaison θ (0° à 85,4°)</span></td><td>q₄ · α = 42.7°</td></tr>
+                            <tr><td><span class="en">Pink ring housing, Harmonic Drive motor, brass cup</span><span class="fr">Carter rose, moteur Harmonic Drive, godet en laiton</span></td><td>R3</td><td><span class="en">Turns the ultrasound image plane</span><span class="fr">Tourne le plan de coupe</span></td><td>q₅ · α = 42.7°</td></tr>
+                            <tr><td><span class="en">Probe sliding in the brass cup</span><span class="fr">Sonde qui coulisse dans le godet</span></td><td>P3</td><td><span class="en">Contact force (3 cm stroke)</span><span class="fr">Effort de contact (course 3 cm)</span></td><td>q₆ · σ = 1</td></tr>
+                            <tr><td><span class="en">White ring, rods, struts</span><span class="fr">Anneau blanc, tiges, entretoises</span></td><td>–</td><td><span class="en">Fixed base held by the assistant; ring centre = RCM</span><span class="fr">Base fixe tenue par l’assistant ; centre de l’anneau = RCM</span></td><td>R<sub>w</sub>, z<sub>w</sub> = 0</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="ot-note en">Photos taken during the Medical Robotics course at Polytech Orléans. Faces of other students are blurred. Part names are our reading of the hardware; the joint values and angles come from the group report.</p>
+                <p class="ot-note fr">Photos prises pendant le cours de Robotique médicale à Polytech Orléans. Les visages des autres étudiants sont floutés. Les noms des pièces sont notre lecture du matériel ; les valeurs articulaires et les angles viennent du rapport de groupe.</p>
+            </div>
+        </section>
+    </main>
+
+    <dialog class="ph-lightbox" id="ph-lightbox">
+        <button class="ph-close icon-btn" aria-label="Close"><i class='bx bx-x'></i></button>
+        <figure><img src="" alt=""><figcaption></figcaption></figure>
+    </dialog>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>© <span id="year">2026</span> Aya Briksine. All rights reserved.</p>
+            <div class="socials socials-sm">
+                <a href="https://www.linkedin.com/in/aya-briksine/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class='bx bxl-linkedin'></i></a>
+                <a href="https://github.com/aya12bri" target="_blank" rel="noopener" aria-label="GitHub"><i class='bx bxl-github'></i></a>
+            </div>
+            <a href="#" class="back-top" aria-label="Back to top"><i class='bx bx-up-arrow-alt'></i></a>
+        </div>
+    </footer>
+
+    <script src="script.js?v=73"></script>
+    <script src="translations.js?v=68"></script>
+    <script src="otelo1-photos.js?v=1"></script>
+</body>
+</html>

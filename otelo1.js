@@ -10,6 +10,7 @@
    ========================================================= */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import * as K from './otelo1-kin.js';
 
 const D = Math.PI / 180;
@@ -143,11 +144,13 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.78;
 host.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 100);
-const CAM0 = new THREE.Vector3(6.6, 4.0, 7.0), TARGET0 = new THREE.Vector3(0, 1.45, 0);
+const CAM0 = new THREE.Vector3(8.4, 4.6, 9.0), TARGET0 = new THREE.Vector3(0, 2.15, 0);
 camera.position.copy(CAM0);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.copy(TARGET0);
@@ -156,14 +159,16 @@ controls.minDistance = 1.5;
 controls.maxDistance = 14;
 controls.maxPolarAngle = Math.PI * 0.95;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.6));
-const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.environmentIntensity = 0.8;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.5));
+const sun = new THREE.DirectionalLight(0xffffff, 1.8);
 sun.position.set(3, 7, 4);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
 scene.add(sun);
-const fill = new THREE.DirectionalLight(0xbfd6ff, 0.7);
+const fill = new THREE.DirectionalLight(0xbfd6ff, 0.4);
 fill.position.set(-4, 3, -3);
 scene.add(fill);
 
@@ -185,29 +190,69 @@ root.rotation.x = -Math.PI / 2;
 root.scale.setScalar(0.01);
 scene.add(root);
 
+// realistic materials (with the room environment map set below)
 const M = {
-    green: new THREE.MeshStandardMaterial({ color: 0xbfd4a6, roughness: 0.55, metalness: 0.05 }),
-    metal: new THREE.MeshStandardMaterial({ color: 0xc8cdd5, roughness: 0.3, metalness: 0.75 }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x30343c, roughness: 0.5, metalness: 0.4 }),
-    probe: new THREE.MeshStandardMaterial({ color: 0xeeeef0, roughness: 0.35, metalness: 0.1 }),
-    brass: new THREE.MeshStandardMaterial({ color: 0xb08d57, roughness: 0.35, metalness: 0.8 }),
-    skin: new THREE.MeshStandardMaterial({ color: 0xe7b896, roughness: 0.75, transparent: true, opacity: 0.96 }),
+    green: new THREE.MeshPhysicalMaterial({ color: 0x9fd39a, roughness: 0.55, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.5 }),
+    pink: new THREE.MeshStandardMaterial({ color: 0xb88d93, roughness: 0.34, metalness: 0.7 }),        // pink anodised aluminium
+    alu: new THREE.MeshStandardMaterial({ color: 0xc9c4c6, roughness: 0.28, metalness: 0.9 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0xd0d3d8, roughness: 0.22, metalness: 0.95 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x24262b, roughness: 0.45, metalness: 0.3 }),
+    probe: new THREE.MeshStandardMaterial({ color: 0x5b6068, roughness: 0.45, metalness: 0.15 }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xb48a4e, roughness: 0.3, metalness: 0.95 }),
+    whitePlastic: new THREE.MeshPhysicalMaterial({ color: 0xf3f2ee, roughness: 0.45, metalness: 0, transmission: 0.05, thickness: 4 }),
+    skin: new THREE.MeshStandardMaterial({ color: 0xd99c78, roughness: 0.75, transparent: true, opacity: 0.96 }),
     sheet: new THREE.MeshStandardMaterial({ color: 0x9fc3d6, roughness: 0.9 }),
     table: new THREE.MeshStandardMaterial({ color: 0x5d6878, roughness: 0.6, metalness: 0.3 }),
     gel: new THREE.MeshStandardMaterial({ color: 0x9fd8ff, roughness: 0.1, transparent: true, opacity: 0.55 }),
     rcm: new THREE.MeshBasicMaterial({ color: 0xe5484d })
 };
-const JOINT_COLOR = [0x4d8fc0, 0x4d8fc0, 0x3b82f6, 0x8b5cf6, 0xf97316, 0x4d8fc0];
-const HL_EMISSIVE = new THREE.Color(0x2f80ff);
+// braided sleeve texture for the cables
+function braidTexture(base, line) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = base; g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = line; g.lineWidth = 3;
+    for (let k = -64; k < 128; k += 8) {
+        g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 64, 64); g.stroke();
+        g.beginPath(); g.moveTo(k + 64, 0); g.lineTo(k, 64); g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
+function braidMat(base, line, repeat) {
+    const map = braidTexture(base, line);
+    map.repeat.set(repeat, 2);
+    return new THREE.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 1.2, roughness: 0.85, metalness: 0 });
+}
+M.blackBraid = braidMat('#1c1d20', '#3a3c42', 60);
+M.greyBraid = braidMat('#9aa3ab', '#c6cdd3', 30);
+M.whiteWire = new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: 0.5 });
 
+const HL_EMISSIVE = new THREE.Color(0x2f80ff);
 const shadowy = m => { m.castShadow = true; m.receiveShadow = true; return m; };
-function cyl(r, len, mat, seg = 28) {        // cylinder along local z, from z = 0 to z = len
+function cyl(r, len, mat, seg = 32) {        // cylinder along local z, from z = 0 to z = len
     const g = new THREE.CylinderGeometry(r, r, Math.abs(len), seg);
     g.rotateX(Math.PI / 2);
     g.translate(0, 0, len / 2);
     return shadowy(new THREE.Mesh(g, mat));
 }
 function box(x, y, z, mat) { return shadowy(new THREE.Mesh(new THREE.BoxGeometry(x, y, z), mat)); }
+// a bar of section w × t between two points (t along `side`)
+function bar(a, b, w, t, mat, up = new THREE.Vector3(1, 0, 0)) {
+    const d = b.clone().sub(a), len = d.length();
+    const m = box(w, t, len, mat);
+    m.position.copy(a).add(b).multiplyScalar(0.5);
+    const z = d.normalize(), x = up.clone().sub(z.clone().multiplyScalar(up.dot(z))).normalize(), y = z.clone().cross(x);
+    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+    return m;
+}
+function tube(points, r, mat, seg = 64) {
+    return shadowy(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), seg, r, 12), mat));
+}
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // patient (torso) under the robot, skin = plane z = 0 at the contact point
 const patient = new THREE.Group();
@@ -232,62 +277,88 @@ const gel = new THREE.Mesh(new THREE.CircleGeometry(38, 40), M.gel);
 gel.position.z = 0.6;
 patient.add(gel);
 
-// static structure: ring, legs, housing (frame "base")
+// ---------- static structure, modelled on photos of the real robot ----------
 const housing = new THREE.Group();
 root.add(housing);
-const RING_R = 118, HOUSE_Z = 300;
-const ring = shadowy(new THREE.Mesh(new THREE.TorusGeometry(RING_R, 7, 14, 72), M.metal));
-ring.position.z = 7;
+const HOUSE_Z = 300, HOUSE_H = 64;
+// white plastic ring placed on the patient around the contact point
+const ringShape = new THREE.Shape();
+ringShape.absarc(0, 0, 104, 0, Math.PI * 2, false);
+const ringHole = new THREE.Path();
+ringHole.absarc(0, 0, 72, 0, Math.PI * 2, true);
+ringShape.holes.push(ringHole);
+const ring = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(ringShape, { depth: 11, bevelEnabled: true, bevelThickness: 1.5, bevelSize: 1.5, bevelSegments: 2, curveSegments: 72 }), M.whitePlastic));
+ring.position.z = 1;
 housing.add(ring);
-[90, 210, 330].forEach(a => {
-    const x0 = RING_R * Math.cos(a * D), y0 = RING_R * Math.sin(a * D);
-    const top = new THREE.Vector3(x0 * 1.12, y0 * 1.05, HOUSE_Z);
-    const bot = new THREE.Vector3(x0, y0, 10);
-    const len = top.distanceTo(bot);
-    const leg = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(5, 5, len, 14), M.metal));
-    leg.position.copy(top).add(bot).multiplyScalar(0.5);
-    leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(bot).normalize());
-    housing.add(leg);
-    const foot = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 8, 18), M.metal));
-    foot.rotation.x = Math.PI / 2;
-    foot.position.set(x0, y0, 10);
-    housing.add(foot);
-});
-const shell = box(330, 270, 62, M.green);
-shell.position.z = HOUSE_Z + 31;
+// chamfered housing, painted pale green, pink anodised base plate
+const hShape = new THREE.Shape([V(-95, -125), V(132, -125), V(155, -102), V(155, 102), V(132, 125), V(-95, 125), V(-155, 65), V(-155, -65)].map(v => new THREE.Vector2(v.x, v.y)));
+const shell = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(hShape, { depth: HOUSE_H - 6, bevelEnabled: true, bevelThickness: 3, bevelSize: 3, bevelSegments: 3 }), M.green));
+shell.position.z = HOUSE_Z + 3;
 housing.add(shell);
-// label "ROBOT • OTELO 1" on the housing
+const basePlate = shadowy(new THREE.Mesh(new THREE.ExtrudeGeometry(hShape, { depth: 6, bevelEnabled: false }), M.pink));
+basePlate.scale.set(0.97, 0.97, 1);
+basePlate.position.z = HOUSE_Z - 3;
+housing.add(basePlate);
+const topBox = box(110, 90, 26, M.green);
+topBox.position.set(-70, 35, HOUSE_Z + HOUSE_H + 13);
+housing.add(topBox);
+// label as on the real robot
 (() => {
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 160;
+    c.width = 640; c.height = 170;
     const g = c.getContext('2d');
-    g.fillStyle = '#f2ecd8'; g.fillRect(0, 0, 512, 160);
-    g.fillStyle = '#222'; g.font = 'bold 54px Poppins, Arial, sans-serif';
-    g.fillText('ROBOT', 34, 68); g.fillText('• OTELO 1', 34, 136);
+    g.fillStyle = '#f3efe2'; g.fillRect(0, 0, 640, 170);
+    g.fillStyle = '#1b1b1b';
+    g.font = 'bold 50px "Times New Roman", serif'; g.fillText('ROBOT', 30, 64);
+    g.font = '42px "Times New Roman", serif'; g.fillText('•  OTELO Robot with its cable', 60, 132);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(120, 38), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
-    lab.position.set(60, -135.6, HOUSE_Z + 31);
+    tex.anisotropy = 4;
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(150, 40), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+    lab.position.set(40, -128.4, HOUSE_Z + HOUSE_H / 2);
     lab.rotation.x = Math.PI / 2;
     housing.add(lab);
 })();
-const connector = cyl(26, 50, M.metal);
-connector.position.set(110, 60, HOUSE_Z + 62);
-housing.add(connector);
-const cable = shadowy(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-    new THREE.Vector3(110, 60, HOUSE_Z + 110), new THREE.Vector3(60, 120, HOUSE_Z + 190),
-    new THREE.Vector3(-120, 150, HOUSE_Z + 160), new THREE.Vector3(-260, 160, HOUSE_Z + 20), new THREE.Vector3(-330, 170, -80)
-]), 48, 15, 10), M.dark));
-housing.add(cable);
-// fixed P1 rails under the housing
-[-55, 55].forEach(y => {
-    const rail = cyl(5, 220, M.metal, 14);
+// cable gland and the thick braided cable
+const gland = new THREE.Group();
+gland.position.set(95, -45, HOUSE_Z + HOUSE_H);
+housing.add(gland);
+const nut = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(36, 36, 16, 6).rotateX(Math.PI / 2).translate(0, 0, 8), M.metal));
+gland.add(nut);
+const glandBody = cyl(31, 46, M.metal); glandBody.position.z = 16; gland.add(glandBody);
+[22, 30, 38, 46].forEach(z => { const r = shadowy(new THREE.Mesh(new THREE.TorusGeometry(31.5, 1.6, 6, 40), M.metal)); r.position.z = z; gland.add(r); });
+const glandCap = cyl(27, 18, M.metal); glandCap.position.z = 62; gland.add(glandCap);
+housing.add(tube([V(95, -45, HOUSE_Z + 140), V(95, -40, HOUSE_Z + 175), V(40, 10, HOUSE_Z + 215), V(-110, 70, HOUSE_Z + 205),
+    V(-230, 110, HOUSE_Z + 90), V(-280, 150, HOUSE_Z - 120), V(-250, 230, -60), V(-120, 330, -110), V(80, 360, -140)], 21, M.blackBraid, 160));
+// side bar with its knob, three handle rods, angled struts down to the ring
+const sideBar = bar(V(-150, -112, HOUSE_Z + 14), V(-262, -112, HOUSE_Z + 14), 16, 10, M.green, V(0, 0, 1));
+housing.add(sideBar);
+const knob = cyl(13, 14, M.dark); knob.rotation.x = Math.PI / 2; knob.position.set(-262, -105, HOUSE_Z + 14); housing.add(knob);
+const RODS = [V(-262, -112, 0), V(172, -112, 0), V(40, 150, 0)];
+RODS.forEach((r, i) => {
+    const rod = cyl(6, HOUSE_Z + 250 - 80, M.alu, 20);
+    rod.position.set(r.x, r.y, 80);
+    housing.add(rod);
+    const capTop = cyl(6.5, 6, M.alu, 20); capTop.position.set(r.x, r.y, HOUSE_Z + 250); housing.add(capTop);
+    if (i > 0) {            // clamp to the housing
+        const inner = V(r.x * 0.86, r.y * 0.86, HOUSE_Z + 20);
+        housing.add(bar(V(r.x, r.y, HOUSE_Z + 20), inner, 14, 14, M.green, V(0, 0, 1)));
+    }
+    const foot = box(22, 22, 16, M.alu); foot.position.set(r.x, r.y, 80); housing.add(foot);
+    const a = Math.atan2(r.y, r.x);
+    housing.add(bar(V(r.x, r.y, 76), V(96 * Math.cos(a), 96 * Math.sin(a), 13), 14, 6, M.alu, V(0, 0, 1)));
+});
+// P1 guide rods under the housing
+[-60, 60].forEach(y => {
+    const rail = cyl(5, 230, M.metal, 16);
     rail.rotation.y = Math.PI / 2;
-    rail.position.set(-110, y, 292);
+    rail.position.set(-115, y, 290);
     housing.add(rail);
 });
+// white wires and grey sleeve bundles from the base plate (fixed end)
+const wireRoot = V(-30, 70, HOUSE_Z - 4), sleeveRoot = V(70, 95, HOUSE_Z - 4);
 
-// moving parts
+// ---------- moving parts ----------
 const parts = { p1: new THREE.Group(), p2: new THREE.Group(), f3: new THREE.Group(), f4: new THREE.Group(), f5: new THREE.Group(), f6: new THREE.Group() };
 root.add(parts.p1, parts.p2);
 [parts.f3, parts.f4, parts.f5, parts.f6].forEach(g => { g.matrixAutoUpdate = false; root.add(g); });
@@ -300,67 +371,70 @@ function tagJoint(mesh, j) {
     mesh.material = mesh.material.clone();
     return mesh;
 }
+function untag(mesh) {
+    jointMeshes.forEach((l, j) => { jointMeshes[j] = l.filter(m => m !== mesh); });
+    const i = pickable.indexOf(mesh); if (i >= 0) pickable.splice(i, 1);
+}
 
-// P1 carriage (moves along x) with the P2 rails
-const car1 = tagJoint(box(46, 150, 16, M.dark), 0);
+// P1 slide (moves along x) carrying the P2 guide rods
+const car1 = tagJoint(box(54, 170, 12, M.pink), 0);
 car1.position.z = 282;
 parts.p1.add(car1);
-[-16, 16].forEach(x => {
-    const rail = cyl(4, 150, M.metal, 12);
+[-18, 18].forEach(x => {
+    const rail = cyl(4, 160, M.metal, 12);
     rail.rotation.x = Math.PI / 2;
-    rail.position.set(x, 75, 271);
+    rail.position.set(x, 80, 272);
     parts.p1.add(rail);
 });
-// P2 carriage (moves along y) holding the R1 motor (stator)
-const car2 = tagJoint(box(56, 48, 16, M.metal), 1);
+// P2 slide (moves along y) holding the R1 motor
+const car2 = tagJoint(box(64, 56, 14, M.pink), 1);
 car2.position.z = 262;
 parts.p2.add(car2);
-const r1stator = tagJoint(cyl(24, 26, M.dark), 2);
-r1stator.position.z = 228;
+const r1stator = tagJoint(cyl(30, 30, M.pink), 2);
+r1stator.position.z = 226;
 parts.p2.add(r1stator);
+const r1band = cyl(31, 5, M.dark); r1band.position.z = 238; parts.p2.add(r1band);
 
-// wrist: lengths drawn for readability (mm)
-const RA = 150, RB = 112;
-let arc1 = null, arc2 = null;
-// R1 rotor (frame 3: z3 points down, so "up" is local −z)
-const r1rotor = tagJoint(cyl(19, -12, M.metal), 2);
-r1rotor.position.z = -228;
-parts.f3.add(r1rotor);
-const r1shaft = tagJoint(cyl(9, -(228 - RA), M.metal), 2);
-r1shaft.position.z = -RA;
-parts.f3.add(r1shaft);
-// R2 motor (frame 4) centred on its axis at distance RA from the RCM
-const r2motor = tagJoint(cyl(17, 46, M.metal), 3);
-r2motor.position.z = -RA - 23;
+// wrist dimensions (mm, from the photos, approximate)
+const RA = 125, RB = 70;          // label anchors: R2 motor middle ≈ 175 mm, R3 ring ≈ 80 mm from the RCM
+const R2_IN = 118, R2_OUT = 232, R2_R = 27;     // big R2 motor cylinder along its axis
+const R3_C = 78;                                  // centre of the R3 ring on the probe axis
+// R1 rotor flange (frame 3: z3 points down, "up" is local −z)
+const r1flange = tagJoint(cyl(31, 9, M.pink), 2);
+r1flange.position.z = -226 + 9 - 9;
+parts.f3.add(r1flange);
+// R2 motor (frame 4, along its axis z4 which passes through the RCM)
+const r2motor = tagJoint(cyl(R2_R, -(R2_OUT - R2_IN), M.pink), 3);
+r2motor.position.z = -R2_IN;
 parts.f4.add(r2motor);
-const r2cap = cyl(18, 6, M.dark);
-r2cap.position.z = -RA - 29;
-parts.f4.add(r2cap);
-const r2shaft = tagJoint(cyl(7, RA - RB, M.metal), 3);
-r2shaft.position.z = -RA;
-parts.f4.add(r2shaft);
-// R3 motor / probe holder (frame 5)
-const r3motor = tagJoint(cyl(21, 34, M.metal), 4);
-r3motor.position.z = -RB - 17;
-parts.f5.add(r3motor);
-const r3ring = tagJoint(shadowy(new THREE.Mesh(new THREE.TorusGeometry(22, 4, 10, 32), M.brass)), 4);
-r3ring.position.z = -RB + 17;
-parts.f5.add(r3ring);
-// probe (frame 6: origin = tip, body along −z, image plane = x6 z6)
-const probeBody = tagJoint(cyl(15, -96, M.probe), 5);
-probeBody.position.z = -14;
+const r2capTop = cyl(R2_R - 2, -10, M.alu); r2capTop.position.z = -R2_OUT; parts.f4.add(r2capTop);
+[-150, -196].forEach(z => { const g = shadowy(new THREE.Mesh(new THREE.TorusGeometry(R2_R + 0.3, 0.9, 6, 48), M.dark)); g.position.z = z; parts.f4.add(g); });
+const r2out = cyl(R2_R + 3, 14, M.pink); r2out.position.z = -R2_IN; parts.f4.add(r2out);
+// R3: brass probe holder (frame 5, turns with q5)
+const cup = new THREE.Group();
+parts.f5.add(cup);
+const cupOuter = tagJoint(shadowy(new THREE.Mesh(new THREE.CylinderGeometry(25, 25, 62, 40, 1, true).rotateX(Math.PI / 2).translate(0, 0, -R3_C + 6), M.brass)), 4);
+cupOuter.material.side = THREE.DoubleSide;
+cup.add(cupOuter);
+const cupLip = tagJoint(shadowy(new THREE.Mesh(new THREE.TorusGeometry(25, 2.6, 8, 40), M.brass)), 4);
+cupLip.position.z = -R3_C - 25;
+cup.add(cupLip);
+const cupSlot = box(6, 3, 30, M.dark); cupSlot.position.set(0, 25.5, -R3_C + 4); cup.add(cupSlot);
+// ultrasound probe held in the cup (frame 6: origin = tip, body along −z, image plane = x6 z6)
+const probeBody = tagJoint(cyl(19, -120, M.probe), 5);
+probeBody.position.z = -16;
 parts.f6.add(probeBody);
-const probeTop = tagJoint(cyl(9, -40, M.dark), 5);
-probeTop.position.z = -108;
-parts.f6.add(probeTop);
-const headGeo = new THREE.CapsuleGeometry(7, 26, 6, 16);
+const probeCable = tagJoint(cyl(5, -40, M.dark), 5);
+probeCable.position.z = -136;
+parts.f6.add(probeCable);
+const headGeo = new THREE.CapsuleGeometry(8, 30, 6, 16);
 headGeo.rotateZ(Math.PI / 2);
 const probeHead = tagJoint(shadowy(new THREE.Mesh(headGeo, M.dark)), 5);
-probeHead.scale.set(1, 1.2, 1.4);
-probeHead.position.z = -8;
+probeHead.scale.set(1, 1.15, 1.3);
+probeHead.position.z = -9;
 parts.f6.add(probeHead);
-const probeNeck = tagJoint(shadowy(new THREE.Mesh(new THREE.CylinderGeometry(13, 18, 12, 24).rotateX(Math.PI / 2), M.probe)), 5);
-probeNeck.position.z = -18;
+const probeNeck = tagJoint(shadowy(new THREE.Mesh(new THREE.CylinderGeometry(19, 21, 10, 28).rotateX(Math.PI / 2), M.probe)), 5);
+probeNeck.position.z = -20;
 parts.f6.add(probeNeck);
 // ultrasound beam (fan in the x6 z6 plane, into the patient)
 const beam = (() => {
@@ -439,24 +513,86 @@ function buildCone() {
     root.add(cone);
 }
 
+// alpha-dependent parts of the wrist: L-bracket (frame 3) and lower link, R3 ring, Harmonic Drive motor (frame 4)
+let wristDyn = [];
+function harmonicDriveLabel() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#c9ccd1'; g.fillRect(0, 0, 512, 128);
+    g.fillStyle = '#1b1b1b'; g.fillRect(0, 0, 150, 128);
+    g.fillStyle = '#e8e8e8'; g.font = 'bold 22px Arial'; g.fillText('282261', 18, 74);
+    g.fillStyle = '#1aa6e0'; g.fillRect(300, 0, 212, 128);
+    g.fillStyle = '#0b0b0b'; g.font = 'italic bold 40px Arial'; g.fillText('HarmonicDrive', 160, 78);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+}
+const HD_TEX = harmonicDriveLabel();
 function buildArcs() {
-    const al = state.alpha;
-    const mk = (R, rad) => {
-        const pts = [];
-        for (let k = 0; k <= 24; k++) {
-            const t = al * k / 24;
-            pts.push(new THREE.Vector3(0, R * Math.sin(t), -R * Math.cos(t)));   // −R·(0, −sin t, cos t)
-        }
-        return shadowy(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, rad, 12), M.metal));
-    };
-    if (arc1) { parts.f3.remove(arc1); arc1.geometry.dispose(); jointMeshes[2] = jointMeshes[2].filter(m => m !== arc1); pickable.splice(pickable.indexOf(arc1), 1); }
-    if (arc2) { parts.f4.remove(arc2); arc2.geometry.dispose(); jointMeshes[3] = jointMeshes[3].filter(m => m !== arc2); pickable.splice(pickable.indexOf(arc2), 1); }
-    arc1 = tagJoint(mk(RA, 8), 2);
-    arc2 = tagJoint(mk(RB, 7), 3);
-    parts.f3.add(arc1);
-    parts.f4.add(arc2);
+    wristDyn.forEach(m => { m.parent.remove(m); m.traverse(o => { untag(o); if (o.geometry) o.geometry.dispose(); }); });
+    wristDyn = [];
+    const al = state.alpha, s = Math.sin(al), c = Math.cos(al);
+    const add = (parent, m, j) => { if (j !== undefined) tagJoint(m, j); parent.add(m); wristDyn.push(m); return m; };
+    // frame 3: up = −z ; direction of the R2 axis away from the RCM: d4 = (0, s, −c)
+    const d4 = V(0, s, -c);
+    const top = d4.clone().multiplyScalar(R2_OUT + 6);
+    const y1 = top.y + 18;
+    add(parts.f3, bar(V(0, -18, -217), V(0, y1, -217), 46, 12, M.pink, V(1, 0, 0)), 2);
+    add(parts.f3, bar(V(0, y1, -217), top.clone().add(V(0, 8, 0)), 46, 12, M.pink, V(1, 0, 0)), 2);
+    add(parts.f3, bar(V(0, y1 - 6, -217), top.clone().add(V(0, -6, 0)), 46, 8, M.pink, V(1, 0, 0)), 2);
+    // frame 4: probe axis direction away from the RCM d5 = (0, s, −c), R3 ring centre
+    const d5 = V(0, s, -c);
+    const C = d5.clone().multiplyScalar(R3_C);
+    const ringGeo = new THREE.TorusGeometry(34, 10, 16, 48);
+    const r3ring = shadowy(new THREE.Mesh(ringGeo, M.pink));
+    r3ring.position.copy(C);
+    r3ring.quaternion.setFromUnitVectors(V(0, 0, 1), d5);
+    add(parts.f4, r3ring, 4);
+    // lower link: from the R2 output down the −x side to the R3 ring
+    const p0 = V(-30, 0, -R2_IN + 2), p1 = V(-38, C.y * 0.45, -R2_IN + 10 + (C.z + R2_IN) * 0.3), p2 = C.clone().add(V(-40, 0, 0));
+    add(parts.f4, bar(V(0, 0, -R2_IN + 2), p0, 30, 14, M.pink, V(0, 0, 1)), 3);
+    add(parts.f4, bar(p0, p1, 34, 14, M.pink, V(1, 0, 0)), 3);
+    add(parts.f4, bar(p1, p2, 34, 14, M.pink, V(1, 0, 0)), 3);
+    // Harmonic Drive motor beside the probe holder, parallel to the probe axis
+    const off = V(42, 0, 0).add(d5.clone().multiplyScalar(-6));
+    const hd = new THREE.Group();
+    hd.position.copy(C).add(V(44, 0, 0));
+    hd.quaternion.setFromUnitVectors(V(0, 0, 1), d5);
+    add(parts.f4, hd);
+    const hdBody = cyl(13, 90, new THREE.MeshStandardMaterial({ map: HD_TEX, roughness: 0.35, metalness: 0.6 }));
+    hdBody.position.z = -10;
+    hdBody.geometry.rotateZ(Math.PI / 2);
+    hd.add(hdBody);
+    const hdEnd = cyl(14.5, 34, M.dark); hdEnd.position.z = 80; hd.add(hdEnd);
+    const hdFlange = cyl(16, 8, M.metal); hdFlange.position.z = -14; hd.add(hdFlange);
+    tagJoint(hdBody, 4);
+    add(parts.f4, bar(C.clone().add(V(20, 0, 0)), C.clone().add(V(36, 0, 0)), 20, 20, M.pink, V(0, 0, 1)), 4);
+    void off;
+    // grey sleeve from the R2 motor to the Harmonic Drive motor (same body)
+    const q0 = V(R2_R, 0, -R2_IN - 40), q3 = C.clone().add(V(44, 0, 0)).add(d5.clone().multiplyScalar(118));
+    add(parts.f4, tube([q0, q0.clone().add(V(30, 10, 10)), q3.clone().add(V(20, 0, -20)), q3], 7, M.greyBraid, 40));
     buildCone();
     applyHighlight();
+}
+
+// cables from the housing to the moving wrist, rebuilt when the robot moves
+const cableA = new THREE.Mesh(new THREE.BufferGeometry(), M.greyBraid);
+const cableB = new THREE.Mesh(new THREE.BufferGeometry(), M.whiteWire);
+const cableC = new THREE.Mesh(new THREE.BufferGeometry(), M.whiteWire);
+[cableA, cableB, cableC].forEach(m => { shadowy(m); housing.add(m); });
+function updateCables(T, q) {
+    const p = (Tj, v) => v.clone().applyMatrix4(m4(Tj));
+    const r2top = p(T[3], V(0, 0, -R2_OUT + 20));
+    const r2side = p(T[3], V(-R2_R, 0, -R2_IN - 60));
+    const r1 = V(q[0] + 30, q[1], 236);
+    const mid = r2top.clone().lerp(sleeveRoot, 0.5).add(V(0, 0, -30));
+    cableA.geometry.dispose();
+    cableA.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([sleeveRoot, sleeveRoot.clone().add(V(0, -10, -30)), mid, r2top]), 40, 9, 10);
+    cableB.geometry.dispose();
+    cableB.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([wireRoot, wireRoot.clone().add(V(10, -20, -25)), r1.clone().add(V(10, 30, 5)), r1]), 30, 4, 8);
+    cableC.geometry.dispose();
+    cableC.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([wireRoot.clone().add(V(14, 0, 0)), wireRoot.clone().add(V(30, -40, -40)), r2side.clone().lerp(wireRoot, 0.4), r2side]), 40, 4, 8);
 }
 
 // HTML labels
@@ -501,14 +637,15 @@ function pose() {
     if (cone) cone.position.copy(O);
 
     const u = z(5);
-    labels[0].pos.set(q[0], -80, 282);
+    labels[0].pos.set(q[0], -95, 282);
     labels[1].pos.set(q[0] + 40, q[1], 262);
-    labels[2].pos.set(q[0], q[1], 215);
+    labels[2].pos.set(q[0] + 40, q[1], 230);
     labels[3].pos.copy(O).addScaledVector(z(3), -RA - 50);
     labels[4].pos.copy(O).addScaledVector(z(4), -RB - 10).add(new THREE.Vector3(0, 0, 0));
     labels[5].pos.copy(O).addScaledVector(u, q[5] - 60);
     labels[6].pos.copy(O).add(new THREE.Vector3(0, 0, -22));
 
+    updateCables(T, q);
     current = { T, q: q.slice(), al };
 }
 

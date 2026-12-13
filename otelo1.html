@@ -9,7 +9,7 @@
     <meta property="og:site_name" content="Aya Briksine">
     <meta property="og:title" content="OTELO 1 – Interactive 3D tele-echography robot">
     <meta property="og:description" content="A 6-DOF robot that lets a doctor perform an ultrasound exam from far away. Move it in 3D and understand its kinematics.">
-    <meta property="og:image" content="https://ayabriksine.com/otelo1-robot.jpg">
+    <meta property="og:image" content="https://ayabriksine.com/otelo1-photo-front.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
     <link rel="stylesheet" href="style.css?v=91">
-    <link rel="stylesheet" href="otelo1.css?v=1">
+    <link rel="stylesheet" href="otelo1.css?v=2">
     <script>
         document.documentElement.classList.add('js');
         document.documentElement.classList.add('light-mode');
@@ -41,6 +41,7 @@
                 <a href="#ot-jacobian"><span class="en">Jacobian</span><span class="fr">Jacobienne</span></a>
                 <a href="#ot-singularity"><span class="en">Singularity</span><span class="fr">Singularité</span></a>
                 <a href="#ot-resources"><span class="en">Resources</span><span class="fr">Ressources</span></a>
+                <a href="otelo1-photos.html"><span class="en">Real photos</span><span class="fr">Photos réelles</span></a>
             </nav>
 
             <div class="header-actions">
@@ -124,8 +125,8 @@
                         </div>
                     </div>
                 </div>
-                <p class="ot-note en">Visual model built from the kinematic diagram and DH table of the report (α = 42.7°, P1/P2 stroke 5 cm, P3 stroke 3 cm). Lengths of the links are drawn for readability, not to scale; the kinematics (frames, angles, Jacobian) are exact.</p>
-                <p class="ot-note fr">Modèle visuel construit d’après le schéma cinématique et la table DH du rapport (α = 42,7°, course P1/P2 5 cm, course P3 3 cm). Les longueurs des corps sont dessinées pour la lisibilité, pas à l’échelle ; la cinématique (repères, angles, jacobienne) est exacte.</p>
+                <p class="ot-note en">3D model rebuilt from <a href="otelo1-photos.html">photos of the real robot</a> and driven by the DH table of the report (α = 42.7°, P1/P2 stroke 5 cm, P3 stroke 3 cm). Sizes are estimated from the photos; the kinematics (frames, angles, Jacobian) are exact.</p>
+                <p class="ot-note fr">Modèle 3D reconstruit d’après des <a href="otelo1-photos.html">photos du robot réel</a> et piloté par la table DH du rapport (α = 42,7°, course P1/P2 5 cm, course P3 3 cm). Les dimensions sont estimées sur les photos ; la cinématique (repères, angles, jacobienne) est exacte.</p>
             </div>
         </section>
 
@@ -253,8 +254,8 @@
                         <p class="fr">Le robot est posé directement sur le patient et tenu par un non-spécialiste : il doit être léger et compact. Le module de positionnement lourd (P1, P2) est en haut, près de la base, ce qui réduit l’inertie et les oscillations de la sonde. Les rotations utilisent des moteurs à entraînement direct et les translations des moteurs pas à pas : de petits actionneurs qui bougent pourtant la sonde aussi vite qu’une main.</p>
                     </div>
                     <figure class="ot-card ot-photo">
-                        <img src="otelo1-robot.jpg" alt="OTELO 1 robot: green housing with the label ROBOT OTELO 1, the spherical wrist and the probe above a ring base" loading="lazy">
-                        <figcaption><span class="en">OTELO 1 (picture from the report cover): green housing with the P1/P2 module, legs and ring base, wrist and probe.</span><span class="fr">OTELO 1 (image de la couverture du rapport) : boîtier vert avec le module P1/P2, pieds et anneau, poignet et sonde.</span></figcaption>
+                        <a href="otelo1-photos.html"><img src="otelo1-photo-front.jpg" alt="The real OTELO 1 robot held by its handle rods above its white ring" loading="lazy"></a>
+                        <figcaption><span class="en">The real OTELO 1 in the lab. <a href="otelo1-photos.html">See all the annotated photos →</a></span><span class="fr">Le vrai OTELO 1 au labo. <a href="otelo1-photos.html">Voir toutes les photos annotées →</a></span></figcaption>
                     </figure>
                 </div>
             </div>
@@ -552,6 +553,6 @@
 
     <script src="script.js?v=73"></script>
     <script src="translations.js?v=68"></script>
-    <script type="module" src="otelo1.js?v=1"></script>
+    <script type="module" src="otelo1.js?v=2"></script>
 </body>
 </html>
