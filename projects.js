@@ -72,8 +72,9 @@ const projects = [
         year: '2026',
         github: '',
         code: true,
-        demo: 'otelo1.html',
-        demoLabel: { en: 'Open the interactive 3D page', fr: 'Ouvrir la page 3D interactive' },
+        site: 'https://otelo1.ayabriksine.com',
+        demo: 'https://otelo1.ayabriksine.com',
+        demoLabel: { en: 'Open the interactive 3D site', fr: 'Ouvrir le site 3D interactif' },
         image: 'otelo1-photo-front.jpg',
         pdf: 'rapport-otelo1-robot-tele-echographie.pdf',
         downloads: [

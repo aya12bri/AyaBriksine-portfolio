@@ -156,6 +156,7 @@ if (typed) {
 const projectLabels = {
     all: { en: 'All', fr: 'Tous' },
     details: { en: 'View project', fr: 'Voir le projet' },
+    site: { en: 'Live site', fr: 'Site en ligne' },
     github: { en: 'GitHub', fr: 'GitHub' },
     soon: { en: 'Coming soon', fr: 'Bientôt' },
     moreTitle: { en: 'More projects on the way', fr: "D'autres projets arrivent" },
@@ -197,6 +198,8 @@ function projectVisual(p, lang) {
 }
 
 function githubButton(p, lang) {
+    // a project with its own website shows a link to it instead of the "code soon" placeholder
+    if (p.site && !p.github) return `<a href="${escapeHTML(p.site)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline"><i class='bx bx-globe'></i> ${projectLabels.site[lang]}</a>`;
     if (!p.github && !p.code) return '';
     return p.github
         ? `<a href="${escapeHTML(p.github)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline" aria-label="${projectLabels.github[lang]}"><i class='bx bxl-github'></i><span class="gh-label"> ${projectLabels.github[lang]}</span></a>`
