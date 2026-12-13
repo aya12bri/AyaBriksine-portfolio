@@ -56,6 +56,80 @@ const projectCategories = {
 
 const projects = [
     {
+        id: 'otelo1-tele-echography',
+        brief: {
+            objective: {
+                en: "Model OTELO 1, a 6-DOF tele-echography robot, and explain where and why it loses a movement (singularities).",
+                fr: "Modéliser OTELO 1, un robot de télé-échographie à 6 DDL, et expliquer où et pourquoi il perd un mouvement (singularités)."
+            },
+            role: {
+                en: "In a group of five, I wrote the kinematics part (Jacobian, singularities, dexterity) with its MATLAB program, then built an interactive 3D page of the robot.",
+                fr: "Dans un groupe de cinq, j’ai rédigé la partie cinématique (jacobienne, singularités, dextérité) et son programme MATLAB, puis réalisé une page 3D interactive du robot."
+            }
+        },
+        category: 'robotics',
+        icon: 'bx-plus-medical',
+        year: '2026',
+        github: '',
+        code: true,
+        site: 'https://otelo1.ayabriksine.com',
+        demo: 'https://otelo1.ayabriksine.com',
+        demoLabel: { en: 'Open the interactive 3D site', fr: 'Ouvrir le site 3D interactif' },
+        image: 'otelo1-photo-front.jpg',
+        pdf: 'rapport-otelo1-robot-tele-echographie.pdf',
+        downloads: [
+            { file: 'otelo1_jacobian.m', icon: 'bx-code-alt', label: { en: 'MATLAB function: Jacobian from the DH table (.m)', fr: 'Fonction MATLAB : jacobienne à partir de la table DH (.m)' } },
+            { file: 'otelo1_kinematics.m', icon: 'bx-code-alt', label: { en: 'MATLAB script: det J, singularities, dexterity, wrist rates (.m)', fr: 'Script MATLAB : det J, singularités, dextérité, vitesses du poignet (.m)' } }
+        ],
+        tags: ['Medical robotics', 'Teleoperation', 'Modified DH', 'Jacobian', 'Singularities', 'MATLAB', 'Three.js', 'Group work'],
+        title: {
+            en: 'OTELO 1: a tele-echography robot in interactive 3D',
+            fr: 'OTELO 1 : un robot de télé-échographie en 3D interactive'
+        },
+        context: {
+            en: 'Polytech Orléans – Medical Robotics, M2 MARS / EMINENT, group of five, supervised by Prof. Pierre Vieyres',
+            fr: 'Polytech Orléans – Robotique médicale, M2 MARS / EMINENT, groupe de cinq, encadré par le Pr Pierre Vieyres'
+        },
+        summary: {
+            en: 'OTELO 1 holds an ultrasound probe on the patient while an expert guides it from far away. We modelled its spherical wrist with the modified DH convention, built its Jacobian and found its singularities; the interactive page lets anyone move the robot in 3D and see every result live.',
+            fr: 'OTELO 1 tient une sonde d’échographie sur le patient pendant qu’un expert la guide à distance. Nous avons modélisé son poignet sphérique avec la convention DH modifiée, construit sa jacobienne et trouvé ses singularités ; la page interactive permet à chacun de bouger le robot en 3D et de voir chaque résultat en direct.'
+        },
+        highlights: {
+            en: [
+                'Explained the robot: 6-DOF serial P P R R R P, spherical wrist whose three axes meet on the skin (remote centre of motion), design angle α = 42.7°, maximum tilt 85.4°',
+                'Used the modified DH table of the group to build the 6 × 6 Jacobian column by column (prismatic and revolute rules)',
+                'Showed that J is block-triangular, so det J = sin²α · sin q₄ · (cos²α − sin²α · cos q₄); checked det J = 0.3067 numerically and with the formula, and against finite differences',
+                'Found the singularities: central at q₄ = ±180° (probe perpendicular to the skin, R1 and R3 aligned) and peripheral at q₄ = 0 (maximum tilt)',
+                'Measured wrist dexterity (1/κ ≥ 0.1 for tilts between 13.2° and 82.8°, against 13.7°–55.6° with α = 30°), which supports α = 42.7°',
+                'Showed that the same 0.1 rad/s gesture needs 0.18 rad/s at q₄ = 90° but 11.95 rad/s at 1° from the singularity (65 times faster), and listed four ways to handle it',
+                'Built an interactive Three.js page: the robot moves with the real DH model, a teleoperation pad solves the inverse model live, and the DH table, matrices, det J and dexterity curves update as you move it'
+            ],
+            fr: [
+                'Présentation du robot : robot série P P R R R P à 6 DDL, poignet sphérique dont les trois axes se coupent sur la peau (centre de rotation déporté), angle de conception α = 42,7°, inclinaison maximale 85,4°',
+                'Construction de la jacobienne 6 × 6 colonne par colonne (règles prismatique et rotoïde) à partir de la table DH modifiée du groupe',
+                'J est triangulaire par blocs, donc det J = sin²α · sin q₄ · (cos²α − sin²α · cos q₄) ; vérification det J = 0,3067 en numérique et par la formule, et par différences finies',
+                'Singularités trouvées : centrale en q₄ = ±180° (sonde perpendiculaire à la peau, R1 et R3 alignés) et périphérique en q₄ = 0 (inclinaison maximale)',
+                'Mesure de la dextérité du poignet (1/κ ≥ 0,1 pour des inclinaisons de 13,2° à 82,8°, contre 13,7°–55,6° avec α = 30°), ce qui justifie α = 42,7°',
+                'Le même geste de 0,1 rad/s demande 0,18 rad/s en q₄ = 90° mais 11,95 rad/s à 1° de la singularité (65 fois plus vite) ; quatre solutions proposées',
+                'Page Three.js interactive : le robot bouge avec le vrai modèle DH, un pad de téléopération résout le modèle inverse en direct, et la table DH, les matrices, det J et les courbes de dextérité se mettent à jour'
+            ]
+        },
+        results: {
+            en: 'The DH table, the forward and inverse models and the Jacobian are consistent (the inverse model gives back the joint values, J matches finite differences to 1e-6). The central singularity lies on the most used probe position, so it must be handled on the robot side, especially with a satellite delay.',
+            fr: 'La table DH, les modèles direct et inverse et la jacobienne sont cohérents (le modèle inverse redonne les valeurs articulaires, J correspond aux différences finies à 1e-6 près). La singularité centrale se trouve sur la position de sonde la plus utilisée : elle doit être gérée côté robot, surtout avec un retard satellite.'
+        },
+        gallery: [
+            { src: 'otelo1-photo-front.jpg', caption: { en: 'The real OTELO 1, held by its handle rods above the white ring', fr: 'Le vrai OTELO 1, tenu par ses tiges au-dessus de l’anneau blanc' } },
+            { src: 'otelo1-photo-side.jpg', caption: { en: 'Side view: housing, spherical wrist and brass probe holder', fr: 'Vue de côté : boîtier, poignet sphérique et support de sonde en laiton' } },
+            { src: 'otelo1-photo-inside.jpg', caption: { en: 'Inside the housing: slides P1/P2, lead screw and position sensor', fr: 'Dans le boîtier : glissières P1/P2, vis et capteur de position' } },
+            { src: 'otelo1-photo-motor.jpg', caption: { en: 'Wrist close-up: R2 motor and Harmonic Drive motor', fr: 'Gros plan du poignet : moteur R2 et moteur Harmonic Drive' } },
+            { src: 'otelo1-wrist-axes.png', caption: { en: 'Wrist axes: regular configuration and central singularity', fr: 'Axes du poignet : configuration régulière et singularité centrale' } },
+            { src: 'otelo1-detj.png', caption: { en: 'det J as a function of q₄: zeros at −180°, 0° and 180°', fr: 'det J en fonction de q₄ : zéros en −180°, 0° et 180°' } },
+            { src: 'otelo1-dexterity-map.png', caption: { en: 'Probe directions seen from above, coloured by the wrist dexterity 1/κ', fr: 'Directions de la sonde vues de dessus, colorées par la dextérité du poignet 1/κ' } },
+            { src: 'otelo1-wrist-rates.png', caption: { en: 'Wrist joint rate for the same gesture, near the singularity', fr: 'Vitesse du poignet pour le même geste, près de la singularité' } }
+        ]
+    },
+    {
         id: 'robotics-atlas',
         brief: {
             objective: {
