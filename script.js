@@ -383,16 +383,19 @@ if (projectFilters) {
 renderProjects();
 document.addEventListener('langchange', renderProjects);
 
-/* ---------- Fade sections in while scrolling ---------- */
-const revealObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            revealObserver.unobserve(entry.target);
-        }
-    });
-}, { threshold: 0.12 });
-document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+/* ---------- Fade sections in while scrolling ----------
+   When GSAP is loaded (index.html), motion.js animates the .reveal blocks instead. */
+if (!(window.gsap && window.ScrollTrigger && window.matchMedia('(prefers-reduced-motion: no-preference)').matches)) {
+    const revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+}
 
 /* ---------- Current year in the footer ---------- */
 const yearEl = document.querySelector('#year');
@@ -831,7 +834,10 @@ function addKinArm(host, opts) {
     }
     window.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
     window.addEventListener('resize', update);
-    bot.addEventListener('click', () => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+    bot.addEventListener('click', () => {
+        if (window.lenis) window.lenis.scrollTo(0);                // smooth scrolling is on (motion.js)
+        else window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
     document.addEventListener('langchange', () => {
         const t = currentLang() === 'fr' ? 'Retour en haut' : 'Back to top';
         bot.setAttribute('aria-label', t); bot.title = t;
@@ -892,7 +898,10 @@ function addKinArm(host, opts) {
         panel.toggleAttribute('hidden', !open);
         btn.setAttribute('aria-expanded', String(open));
         btn.classList.toggle('open', open);
-        if (open) setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        if (open) setTimeout(() => {
+            if (window.lenis) window.lenis.scrollTo(panel);   // honours scroll-padding-top
+            else panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
     });
 })();
 
