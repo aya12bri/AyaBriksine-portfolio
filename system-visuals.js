@@ -791,6 +791,50 @@
         return svg(`<g transform="translate(0 22)">${s}</g>` + legend([L('EE / ES: inlet / outlet valves · ESM: mixing-tank outlet · Po: pump · AG: agitator · VR, VMA: indicator lights', 'EE / ES : électrovannes d’entrée / de sortie · ESM : sortie du mélangeur · Po : pompe · AG : agitateur · VR, VMA : voyants'), L('ch / cb / cm: level sensors (high / low / middle) · T/xs: timers', 'ch / cb / cm : capteurs de niveau (haut / bas / milieu) · T/xs : temporisations')], 418), '', L('Grafcets of the tank station', 'Grafcets de la station de réservoirs'));
     };
 
+    /* OTELO 1 tele-echography robot ------------------------------------------ */
+    V['otelo1-tele-echography'] = {
+        schema: L => {
+            const j = [['P1', L('slide x', 'translation x'), 'p'], ['P2', L('slide y', 'translation y'), 'p'], ['R1', L('wrist', 'poignet'), 'r'], ['R2', L('wrist', 'poignet'), 'r'], ['R3', L('wrist', 'poignet'), 'r'], ['P3', L('probe depth', 'profondeur'), 'p']];
+            let s = T(400, 40, L('6-DOF serial chain: P P R R R P', 'Chaîne série à 6 DDL : P P R R R P'), 't');
+            s += j.map(([n, sub, k], i) => node(22 + i * 128, 62, 112, 66, n, sub, { r: 12, cls: k === 'r' ? 'hl' : '' })).join('') + [0, 1, 2, 3, 4].map(i => line(`M${134 + i * 128} 95 H${150 + i * 128}`)).join('');
+            s += `<path d="M278 136 H 664" class="ln d noar"/>` + T(471, 156, L('spherical wrist: the three axes cross on the skin (α = 42.7°)', 'poignet sphérique : les trois axes se coupent sur la peau (α = 42,7°)'), 's');
+            // remote expert -> link -> robot on the patient
+            s += node(22, 200, 190, 96, L('Expert', 'Expert'), [L('far away, moves', 'à distance, déplace'), L('a dummy probe', 'une sonde factice')], { dark: true });
+            s += `<path d="M212 248 H 300" class="ln flow noar"/>` + node(302, 214, 190, 68, L('Link', 'Liaison'), L('satellite · 4G / fibre', 'satellite · 4G / fibre'), { r: 12 }) + `<path d="M492 248 H 560" class="ln flow"/>`;
+            s += node(562, 200, 216, 96, 'OTELO 1', [L('copies the gesture', 'reproduit le geste'), L('on the patient', 'sur le patient')]);
+            // RCM sketch
+            s += `<g transform="translate(400 400)"><path d="M-220 0 Q0 -22 220 0" class="skin"/><circle r="6" class="dot c1"/>` + T(14, 24, L('remote centre of motion (RCM) on the skin', 'centre de rotation déporté (RCM) sur la peau'), 's2', 'start')
+                + [-35, 0, 35].map(a => `<line x1="0" y1="0" x2="${(90 * Math.sin(a * Math.PI / 180)).toFixed(1)}" y2="${(-90 * Math.cos(a * Math.PI / 180)).toFixed(1)}" class="probe-l${a ? ' ghost' : ''}"/>`).join('') + `</g>`;
+            return svg(s + legend([L('The probe always pivots around the same point on the skin, whatever the tilt (up to 85.4°).', 'La sonde pivote toujours autour du même point de la peau, quelle que soit l’inclinaison (jusqu’à 85,4°).')], 446), '', L('How OTELO 1 works', 'Fonctionnement d’OTELO 1'));
+        },
+        anim: L => {
+            const id = 'svo' + (++uid), D = 8;
+            const tilt = [[0, 0], [20, -32], [40, -32], [55, 28], [75, 28], [90, 0], [100, 0]];
+            const css = kf(id + 'h', tilt.map(([p, a]) => [p, `transform:rotate(${a}deg)`]), D, 'transform-box:view-box;transform-origin:130px 330px;')
+                + kf(id + 'p', tilt.map(([p, a]) => [Math.min(100, p + (p ? 6 : 0)), `transform:rotate(${a}deg)`]).concat([[100, 'transform:rotate(0deg)']]).sort((x, y) => x[0] - y[0]).filter((v, i, arr) => !i || v[0] !== arr[i - 1][0]), D, 'transform-box:view-box;transform-origin:560px 360px;');
+            let s = T(130, 70, L('Expert (hospital)', 'Expert (hôpital)'), 't') + T(560, 70, L('Patient (remote site)', 'Patient (site distant)'), 't');
+            s += `<rect x="60" y="330" width="140" height="22" rx="8" class="m2"/>` + `<g class="${id}h"><line x1="130" y1="330" x2="130" y2="200" class="probe-l"/><rect x="118" y="176" width="24" height="40" rx="8" class="m1"/></g>`
+                + T(130, 390, L('dummy probe', 'sonde factice'), 's');
+            s += `<path d="M210 260 H 470" class="ln flow noar"/>` + T(340, 248, L('link delay', 'délai de liaison'), 's');
+            s += `<path d="M420 360 Q560 330 700 360" class="skin"/>`
+                + `<g class="${id}p"><line x1="560" y1="360" x2="560" y2="215" class="probe-l"/><rect x="546" y="190" width="28" height="44" rx="8" class="m1"/>`
+                + `<path d="M500 240 A80 80 0 0 1 620 240" class="ln noar"/>` + `</g>` + `<circle cx="560" cy="360" r="7" class="dot c1"/>` + T(575, 392, L('fixed point on the skin (RCM)', 'point fixe sur la peau (RCM)'), 's2', 'start');
+            return svg(s + legend([L('The robot copies the expert’s probe tilt a little later (network delay); the probe tip never leaves the contact point.', 'Le robot reproduit l’inclinaison de la sonde de l’expert un peu plus tard (délai réseau) ; la pointe ne quitte jamais le point de contact.')], 440), css, L('Remote gesture copied by OTELO 1', 'Geste à distance reproduit par OTELO 1'));
+        },
+        sim: L => {
+            const d = (al, q) => { const a = al * Math.PI / 180, x = q * Math.PI / 180; return Math.pow(Math.sin(a), 2) * Math.sin(x) * (Math.pow(Math.cos(a), 2) - Math.pow(Math.sin(a), 2) * Math.cos(x)); };
+            const pts = al => Array.from({ length: 181 }, (_, i) => [i, Math.abs(d(al, i))]);
+            return svg(chart({
+                x: [0, 180], y: [0, 0.4], xt: [0, 30, 60, 90, 120, 150, 180], xf: v => v + '°', yt: [0, 0.1, 0.2, 0.3, 0.4], yf: v => fr(v, 1),
+                xl: 'q₄', yl: '| det J |',
+                series: [{ c: 1, label: 'α = ' + fr(42.7) + '°', pts: pts(42.7) }, { c: 2, label: 'α = 30°', pts: pts(30) }],
+                marks: [[180, 0, L('central singularity (probe ⟂ skin)', 'singularité centrale (sonde ⟂ peau)'), 1, -250, -36], [0, 0, L('peripheral (max tilt)', 'périphérique (inclinaison max)'), 1, 10, -36],
+                    (() => { const p = pts(42.7).reduce((m, v) => v[1] > m[1] ? v : m); return [p[0], p[1], 'max ≈ ' + fr(p[1], 3), 1, 10, -12]; })()]
+            }) + T(W - 50, 92, 'det J = sin²α · sin q₄ · (cos²α − sin²α · cos q₄)', 's', 'end'),
+            '', L('Determinant of the Jacobian along q₄', 'Déterminant de la jacobienne selon q₄'));
+        }
+    };
+
     /* ---------- 3D wiring (wiring3d.js, Three.js) for the PLC projects ---------- */
     const WIRES = {
         'reservoirs-s7-1200': L => ({ plc: 'Siemens S7-1200', inputs: [1, 2, 3].map(i => ({ type: 'sensor', label: L('Level ', 'Niveau ') + i })),
