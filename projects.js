@@ -75,7 +75,8 @@ const projects = [
         site: 'https://otelo1.ayabriksine.com',
         demo: 'https://otelo1.ayabriksine.com',
         demoLabel: { en: 'Open the interactive 3D site', fr: 'Ouvrir le site 3D interactif' },
-        image: 'otelo1-photo-front.jpg',
+        image: 'video-otelo1-robot.jpg',
+        video: 'video-otelo1-robot.mp4',
         pdf: 'rapport-otelo1-robot-tele-echographie.pdf',
         downloads: [
             { file: 'otelo1-presentation.pptx', icon: 'bxs-slideshow', label: { en: 'Presentation slides (PowerPoint, 31 slides)', fr: 'Diapositives de la présentation (PowerPoint, 31 diapositives)' } },
