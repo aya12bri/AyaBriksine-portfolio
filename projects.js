@@ -70,7 +70,7 @@ const projects = [
         category: 'robotics',
         icon: 'bx-plus-medical',
         year: '2026',
-        github: '',
+        github: 'https://github.com/aya12bri/otelo1-tele-echography',
         code: true,
         site: 'https://otelo1.ayabriksine.com',
         demo: 'https://otelo1.ayabriksine.com',
