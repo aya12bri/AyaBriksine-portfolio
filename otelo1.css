@@ -349,3 +349,40 @@ html:not([lang="fr"]) .otelo-page .fr { display: none !important; }
 }
 .ot-note a, .ot-photo figcaption a { color: var(--signal); font-weight: 600; }
 .ot-stat b span { font-size: inherit; color: inherit; }
+
+/* ---------- presentation viewer ---------- */
+.ot-deck { max-width: 1000px; margin: 0 auto; }
+.ot-deck-stage { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: #f2f6fa; aspect-ratio: 16 / 9; }
+.ot-deck-stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ot-deck-nav {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface); color: var(--heading); font-size: 1.6rem;
+    display: grid; place-items: center; cursor: pointer; opacity: 0.85; transition: opacity .2s;
+}
+.ot-deck-nav:hover, .ot-deck-nav:focus-visible { opacity: 1; }
+.ot-deck-nav:disabled { opacity: 0.3; cursor: default; }
+.ot-deck-nav.prev { left: 10px; }
+.ot-deck-nav.next { right: 10px; }
+.ot-deck-bar { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.7rem; font-size: 0.9rem; }
+.ot-deck-count { font-weight: 700; color: var(--signal); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ot-deck-title { flex: 1; min-width: 0; color: var(--heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ot-deck-actions { display: flex; gap: 0.3rem; }
+.ot-deck-actions a, .ot-deck-actions button {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--heading); font-size: 1.2rem; display: grid; place-items: center; cursor: pointer; text-decoration: none;
+}
+.ot-deck-actions a:hover, .ot-deck-actions button:hover { border-color: var(--signal); color: var(--signal); }
+.ot-deck-thumbs { display: flex; gap: 0.5rem; overflow-x: auto; margin-top: 0.8rem; padding-bottom: 0.4rem; scroll-snap-type: x proximity; }
+.ot-deck-thumb { flex: 0 0 128px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: none; cursor: pointer; opacity: 0.65; scroll-snap-align: center; transition: opacity .2s, border-color .2s; }
+.ot-deck-thumb img { display: block; width: 100%; height: auto; }
+.ot-deck-thumb:hover { opacity: 1; }
+.ot-deck-thumb.is-active { border-color: var(--signal); opacity: 1; }
+.ot-deck:fullscreen { max-width: none; background: #0b1220; display: flex; flex-direction: column; justify-content: center; padding: 1rem; }
+.ot-deck:fullscreen .ot-deck-stage { border: 0; border-radius: 0; max-height: calc(100vh - 4.5rem); width: auto; margin: 0 auto; aspect-ratio: 16 / 9; height: calc(100vh - 4.5rem); max-width: 100%; }
+.ot-deck:fullscreen .ot-deck-thumbs { display: none; }
+.ot-deck:fullscreen .ot-deck-bar { color: #fff; max-width: 1200px; width: 100%; margin: 0.7rem auto 0; }
+.ot-deck:fullscreen .ot-deck-title { color: #fff; }
+@media (max-width: 600px) {
+    .ot-deck-nav { width: 36px; height: 36px; font-size: 1.3rem; }
+    .ot-deck-thumb { flex-basis: 96px; }
+}

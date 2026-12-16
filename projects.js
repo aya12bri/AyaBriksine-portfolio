@@ -78,6 +78,8 @@ const projects = [
         image: 'otelo1-photo-front.jpg',
         pdf: 'rapport-otelo1-robot-tele-echographie.pdf',
         downloads: [
+            { file: 'otelo1-presentation.pptx', icon: 'bxs-slideshow', label: { en: 'Presentation slides (PowerPoint, 31 slides)', fr: 'Diapositives de la présentation (PowerPoint, 31 diapositives)' } },
+            { file: 'otelo1-presentation.pdf', icon: 'bxs-file-pdf', label: { en: 'Presentation slides (PDF)', fr: 'Diapositives de la présentation (PDF)' } },
             { file: 'otelo1_jacobian.m', icon: 'bx-code-alt', label: { en: 'MATLAB function: Jacobian from the DH table (.m)', fr: 'Fonction MATLAB : jacobienne à partir de la table DH (.m)' } },
             { file: 'otelo1_kinematics.m', icon: 'bx-code-alt', label: { en: 'MATLAB script: det J, singularities, dexterity, wrist rates (.m)', fr: 'Script MATLAB : det J, singularités, dextérité, vitesses du poignet (.m)' } }
         ],

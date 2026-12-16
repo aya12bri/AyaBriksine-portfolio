@@ -18,7 +18,7 @@
     <link rel="icon" type="image/svg+xml" href="logo.svg">
     <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
     <link rel="stylesheet" href="style.css?v=91">
-    <link rel="stylesheet" href="otelo1.css?v=3">
+    <link rel="stylesheet" href="otelo1.css?v=4">
     <script>
         document.documentElement.classList.add('js');
         document.documentElement.classList.add('light-mode');
@@ -40,6 +40,7 @@
                 <a href="#ot-model"><span class="en">Model</span><span class="fr">Modèle</span></a>
                 <a href="#ot-jacobian"><span class="en">Jacobian</span><span class="fr">Jacobienne</span></a>
                 <a href="#ot-singularity"><span class="en">Singularity</span><span class="fr">Singularité</span></a>
+                <a href="#ot-presentation"><span class="en">Slides</span><span class="fr">Diapos</span></a>
                 <a href="#ot-resources"><span class="en">Resources</span><span class="fr">Ressources</span></a>
                 <a href="otelo1-photos.html"><span class="en">Real photos</span><span class="fr">Photos réelles</span></a>
             </nav>
@@ -498,15 +499,75 @@
             </div>
         </section>
 
-        <!-- ================= RESOURCES ================= -->
-        <section class="ot-section" id="ot-resources">
+        <!-- ================= PRESENTATION ================= -->
+        <section class="ot-section" id="ot-presentation">
             <div class="container">
                 <p class="ot-kicker">09</p>
+                <h2><span class="en">The presentation: OTELO 1 in 31 slides</span><span class="fr">La présentation : OTELO 1 en 31 diapositives</span></h2>
+                <p class="ot-intro"><span class="en">The slides of our oral defence: context, teleoperation, image transmission, design and DH model, singularities and conclusion. Use the arrows, your keyboard or the thumbnails to go through them.</span><span class="fr">Les diapositives de notre soutenance : contexte, téléopération, transmission d’image, conception et modèle DH, singularités et conclusion. Utilisez les flèches, le clavier ou les miniatures pour les parcourir.</span></p>
+                <div class="ot-deck" id="ot-deck" data-titles='["OTELO 1: Robotic Tele-Echography System", "Plan: five parts", "The OTELO project", "Tele-echography", "Two families of robotic ultrasound", "Comparison between systems", "Two stations, one examination", "The full chain, from hand to image", "Patient safety", "Latency: a long delay makes the loop unstable", "Two channels: small commands, heavy images", "How big is one ultrasound image?", "Three steps to make the image lighter", "JPEG: image quality against delay", "Does it fit on the link?", "A 6-DOF serial robot: PPRRRP", "Light enough to be held by hand", "A wrist that pivots on the skin", "Frames and DHM table", "Forward model: from joints to probe pose", "Inverse model: from probe pose to joints", "Jacobian: from joint speed to probe speed", "Our MATLAB program", "Two critical positions: the singularities", "The singularity in motion", "Motor speed near the central singularity", "Four ways to handle the singularity", "Since OTELO: use, cost and law", "Conclusion: advantages and limits", "References of the report", "References added for this presentation"]'>
+                    <div class="ot-deck-stage">
+                        <img id="ot-deck-img" src="otelo1-slides/slide-01.jpg" alt="Slide 1: OTELO 1: Robotic Tele-Echography System" width="1601" height="900">
+                        <button type="button" class="ot-deck-nav prev" id="ot-deck-prev" aria-label="Previous slide"><i class='bx bx-chevron-left'></i></button>
+                        <button type="button" class="ot-deck-nav next" id="ot-deck-next" aria-label="Next slide"><i class='bx bx-chevron-right'></i></button>
+                    </div>
+                    <div class="ot-deck-bar">
+                        <span class="ot-deck-count" id="ot-deck-count" aria-live="polite">1 / 31</span>
+                        <span class="ot-deck-title" id="ot-deck-title">OTELO 1: Robotic Tele-Echography System</span>
+                        <span class="ot-deck-actions">
+                            <button type="button" id="ot-deck-full" aria-label="Full screen"><i class='bx bx-fullscreen'></i></button>
+                            <a href="otelo1-presentation.pdf" target="_blank" rel="noopener" aria-label="Open the PDF"><i class='bx bxs-file-pdf'></i></a>
+                            <a href="otelo1-presentation.pptx" download aria-label="Download the PowerPoint"><i class='bx bx-download'></i></a>
+                        </span>
+                    </div>
+                    <div class="ot-deck-thumbs" id="ot-deck-thumbs">
+                        <button type="button" class="ot-deck-thumb" data-i="0" aria-label="Slide 1: OTELO 1: Robotic Tele-Echography System"><img src="otelo1-slides/thumb-01.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="1" aria-label="Slide 2: Plan: five parts"><img src="otelo1-slides/thumb-02.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="2" aria-label="Slide 3: The OTELO project"><img src="otelo1-slides/thumb-03.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="3" aria-label="Slide 4: Tele-echography"><img src="otelo1-slides/thumb-04.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="4" aria-label="Slide 5: Two families of robotic ultrasound"><img src="otelo1-slides/thumb-05.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="5" aria-label="Slide 6: Comparison between systems"><img src="otelo1-slides/thumb-06.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="6" aria-label="Slide 7: Two stations, one examination"><img src="otelo1-slides/thumb-07.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="7" aria-label="Slide 8: The full chain, from hand to image"><img src="otelo1-slides/thumb-08.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="8" aria-label="Slide 9: Patient safety"><img src="otelo1-slides/thumb-09.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="9" aria-label="Slide 10: Latency: a long delay makes the loop unstable"><img src="otelo1-slides/thumb-10.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="10" aria-label="Slide 11: Two channels: small commands, heavy images"><img src="otelo1-slides/thumb-11.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="11" aria-label="Slide 12: How big is one ultrasound image?"><img src="otelo1-slides/thumb-12.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="12" aria-label="Slide 13: Three steps to make the image lighter"><img src="otelo1-slides/thumb-13.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="13" aria-label="Slide 14: JPEG: image quality against delay"><img src="otelo1-slides/thumb-14.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="14" aria-label="Slide 15: Does it fit on the link?"><img src="otelo1-slides/thumb-15.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="15" aria-label="Slide 16: A 6-DOF serial robot: PPRRRP"><img src="otelo1-slides/thumb-16.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="16" aria-label="Slide 17: Light enough to be held by hand"><img src="otelo1-slides/thumb-17.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="17" aria-label="Slide 18: A wrist that pivots on the skin"><img src="otelo1-slides/thumb-18.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="18" aria-label="Slide 19: Frames and DHM table"><img src="otelo1-slides/thumb-19.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="19" aria-label="Slide 20: Forward model: from joints to probe pose"><img src="otelo1-slides/thumb-20.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="20" aria-label="Slide 21: Inverse model: from probe pose to joints"><img src="otelo1-slides/thumb-21.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="21" aria-label="Slide 22: Jacobian: from joint speed to probe speed"><img src="otelo1-slides/thumb-22.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="22" aria-label="Slide 23: Our MATLAB program"><img src="otelo1-slides/thumb-23.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="23" aria-label="Slide 24: Two critical positions: the singularities"><img src="otelo1-slides/thumb-24.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="24" aria-label="Slide 25: The singularity in motion"><img src="otelo1-slides/thumb-25.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="25" aria-label="Slide 26: Motor speed near the central singularity"><img src="otelo1-slides/thumb-26.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="26" aria-label="Slide 27: Four ways to handle the singularity"><img src="otelo1-slides/thumb-27.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="27" aria-label="Slide 28: Since OTELO: use, cost and law"><img src="otelo1-slides/thumb-28.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="28" aria-label="Slide 29: Conclusion: advantages and limits"><img src="otelo1-slides/thumb-29.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="29" aria-label="Slide 30: References of the report"><img src="otelo1-slides/thumb-30.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                        <button type="button" class="ot-deck-thumb" data-i="30" aria-label="Slide 31: References added for this presentation"><img src="otelo1-slides/thumb-31.jpg" alt="" loading="lazy" width="320" height="180"></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= RESOURCES ================= -->
+        <section class="ot-section alt" id="ot-resources">
+            <div class="container">
+                <p class="ot-kicker">10</p>
                 <h2><span class="en">Resources, team and references</span><span class="fr">Ressources, équipe et références</span></h2>
                 <div class="ot-grid-2">
                     <div class="ot-card">
                         <h3><i class='bx bx-download'></i> <span class="en">Downloads</span><span class="fr">Téléchargements</span></h3>
                         <ul class="ot-downloads">
+                            <li><a href="otelo1-presentation.pptx" download><i class='bx bxs-slideshow'></i> <span class="en">Presentation (PowerPoint, 31 slides)</span><span class="fr">Présentation (PowerPoint, 31 diapositives)</span></a></li>
+                            <li><a href="otelo1-presentation.pdf" target="_blank" rel="noopener"><i class='bx bxs-file-pdf'></i> <span class="en">Presentation (PDF, 31 slides)</span><span class="fr">Présentation (PDF, 31 diapositives)</span></a></li>
                             <li><a href="rapport-otelo1-robot-tele-echographie.pdf" target="_blank" rel="noopener"><i class='bx bxs-file-pdf'></i> <span class="en">Group report (PDF, 11 pages)</span><span class="fr">Rapport de groupe (PDF, 11 pages)</span></a></li>
                             <li><a href="otelo1_jacobian.m" download><i class='bx bx-code-alt'></i> otelo1_jacobian.m <span class="ot-small"><span class="en">– function that builds J from the DH table</span><span class="fr">– fonction qui construit J à partir de la table DH</span></span></a></li>
                             <li><a href="otelo1_kinematics.m" download><i class='bx bx-code-alt'></i> otelo1_kinematics.m <span class="ot-small"><span class="en">– script: det J, singularities, dexterity, wrist rates</span><span class="fr">– script : det J, singularités, dextérité, vitesses du poignet</span></span></a></li>
@@ -558,5 +619,6 @@
     <script src="script.js?v=73"></script>
     <script src="translations.js?v=68"></script>
     <script type="module" src="otelo1.js?v=2"></script>
+    <script src="otelo1-deck.js?v=1" defer></script>
 </body>
 </html>
