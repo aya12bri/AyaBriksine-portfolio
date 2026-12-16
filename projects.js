@@ -56,6 +56,132 @@ const projectCategories = {
 
 const projects = [
     {
+        id: 'idle-speed-control',
+        brief: {
+            objective: {
+                en: "Hold a petrol engine at a steady idle speed (about 900 rpm) when loads such as the air conditioning switch on, using the air bypass section and the ignition advance.",
+                fr: "Maintenir le régime de ralenti d’un moteur essence (environ 900 tr/min) malgré les charges, comme la climatisation, en agissant sur la section d’air de bypass et sur l’avance à l’allumage."
+            },
+            role: {
+                en: "In a pair, I built and validated the engine model block by block in Simulink, identified its transfer functions, designed the two controllers and tested them on the real engine model.",
+                fr: "En binôme, j’ai construit et validé le modèle du moteur bloc par bloc sous Simulink, identifié ses fonctions de transfert, réglé les deux correcteurs et les ai testés sur le modèle réel du moteur."
+            },
+            phases: [
+                {
+                    title: { en: 'Engine model, block by block', fr: 'Modèle du moteur, bloc par bloc' },
+                    description: {
+                        en: 'Filled in the empty Simulink blocks from the physical laws: air flow through the valve (Barré de Saint-Venant), intake manifold (ideal gas), air drawn by the engine (speed density), indicated torque, friction and rotation dynamics. Each block passed its unit test against the reference model.',
+                        fr: 'Remplissage des blocs Simulink vides à partir des lois physiques : débit d’air dans la vanne (Barré de Saint-Venant), collecteur d’admission (gaz parfaits), débit aspiré (speed density), couple indiqué, frottements et dynamique de rotation. Chaque bloc a passé son test unitaire face au modèle de référence.'
+                    }
+                },
+                {
+                    title: { en: 'Full model validated', fr: 'Modèle complet validé' },
+                    description: {
+                        en: 'Assembled all the blocks (inputs: section and advance; output: engine speed). Our model follows the reference model: about 900 rpm at rest, 990 rpm when the section rises to 14.8 mm², and ±10 rpm for advance steps.',
+                        fr: 'Assemblage de tous les blocs (entrées : section et avance ; sortie : régime). Notre modèle suit le modèle de référence : environ 900 tr/min au repos, 990 tr/min quand la section passe à 14,8 mm², et ±10 tr/min pour les créneaux d’avance.'
+                    }
+                },
+                {
+                    title: { en: 'Identification: 29 transfer functions', fr: 'Identification : 29 fonctions de transfert' },
+                    description: {
+                        en: 'Applied five steps per input at 750, 900 and 1000 rpm and fitted second-order models. The gains and damping change with speed, so the engine is non-linear; we chose 900 rpm, the middle of the range, for the design. Superposition was checked (4 rpm gap).',
+                        fr: 'Cinq échelons par entrée à 750, 900 et 1000 tr/min, approchés par des seconds ordres. Les gains et l’amortissement changent avec le régime : le moteur est non linéaire ; nous avons retenu 900 tr/min, au milieu de la plage. Superposition vérifiée (écart de 4 tr/min).'
+                    }
+                },
+                {
+                    title: { en: 'Specifications', fr: 'Cahier des charges' },
+                    description: {
+                        en: 'Zero steady-state error, overshoot ≤ 5 %, response time three times faster than open loop (≈ 0.4 s), rejection of 5 and 10 N·m loads, low sensitivity to measurement noise, and a minimal action on the ignition advance.',
+                        fr: 'Erreur statique nulle, dépassement ≤ 5 %, temps de réponse trois fois plus court qu’en boucle ouverte (≈ 0,4 s), rejet des charges de 5 et 10 N·m, faible sensibilité au bruit de mesure et action minimale sur l’avance.'
+                    }
+                },
+                {
+                    title: { en: 'Controller design', fr: 'Synthèse des correcteurs' },
+                    description: {
+                        en: 'Section: PID by pole placement (ξ = 0.7; K = 0.482, Ti = 0.211 s, Td = 0.105 s) with a pre-filter that cancels its zeros. Advance: a proportional gain K2 = −0.1, chosen by frequency decoupling, with no integrator so the torque reserve stays available.',
+                        fr: 'Section : PID par placement de pôles (ξ = 0,7 ; K = 0,482, Ti = 0,211 s, Td = 0,105 s) avec un préfiltre qui compense ses zéros. Avance : gain proportionnel K2 = −0,1, choisi par découplage fréquentiel, sans intégrateur pour garder la réserve de couple.'
+                    }
+                },
+                {
+                    title: { en: 'Tests on the real engine model', fr: 'Essais sur le modèle réel du moteur' },
+                    description: {
+                        en: 'Step 900 → 950 rpm, then 5 and 10 N·m loads and measurement noise on the non-linear model: 4.6 % overshoot, zero error, loads rejected in under a second, and the advance moves by only ±1°.',
+                        fr: 'Échelon 900 → 950 tr/min, puis charges de 5 et 10 N·m et bruit de mesure sur le modèle non linéaire : dépassement de 4,6 %, erreur nulle, charges rejetées en moins d’une seconde, et l’avance ne bouge que de ±1°.'
+                    }
+                },
+                {
+                    title: { en: 'PID against Internal Model Control', fr: 'PID face à la commande par modèle interne' },
+                    description: {
+                        en: 'Tuned an IMC controller to the same speed (τ = 0.09 s). It follows the set point too, but rejects loads about seven times worse, because it cancels the poorly damped engine poles instead of moving them. The PID was kept.',
+                        fr: 'Réglage d’une commande IMC à la même rapidité (τ = 0,09 s). Elle suit aussi la consigne mais rejette les charges environ sept fois moins bien, car elle compense les pôles peu amortis du moteur au lieu de les déplacer. Le PID est retenu.'
+                    }
+                }
+            ]
+        },
+        category: 'control',
+        icon: 'bx-car',
+        year: '2026',
+        github: '',
+        code: true,
+        demo: '',
+        image: 'ralenti-essai2-charges.png',
+        imageFit: 'contain',
+        pdf: 'rapport-regulation-ralenti.pdf',
+        downloads: [
+            { file: 'regulation-ralenti-simulink.zip', icon: 'bx-archive', label: { en: 'MATLAB/Simulink models: engine blocks, identification and controllers (.zip)', fr: 'Modèles MATLAB/Simulink : blocs du moteur, identification et correcteurs (.zip)' } }
+        ],
+        tags: ['MATLAB', 'Simulink', 'Engine modelling', 'Identification', 'PID', 'Placement de pôles', 'IMC', 'Automotive'],
+        title: {
+            en: 'Idle Speed Control of a Petrol Engine: PID and IMC',
+            fr: 'Régulation du régime de ralenti d’un moteur essence : PID et IMC'
+        },
+        context: {
+            en: 'Polytech Orléans – Practical Control Design applied to Mobility, in pairs with Souad Elkhataby, supervised by Mr. Dominique Nelson-Gruel',
+            fr: 'Polytech Orléans – Commande appliquée à la mobilité, en binôme avec Souad Elkhataby, encadré par M. Dominique Nelson-Gruel'
+        },
+        summary: {
+            en: 'Modelling a petrol engine in Simulink block by block, identifying its transfer functions around 750, 900 and 1000 rpm, then holding its idle speed with a pole-placement PID on the air section and a small gain on the ignition advance, compared with Internal Model Control.',
+            fr: 'Modélisation d’un moteur essence sous Simulink bloc par bloc, identification de ses fonctions de transfert autour de 750, 900 et 1000 tr/min, puis régulation du ralenti par un PID par placement de pôles sur la section d’air et un petit gain sur l’avance à l’allumage, comparés à la commande par modèle interne.'
+        },
+        highlights: {
+            en: [
+                'System: inputs = air bypass section (mm²) and ignition advance (°), output = engine speed (rpm), disturbances = accessory loads',
+                'Built the mean-value engine model from physical laws and validated eight blocks with unit tests',
+                'Identified 29 second-order transfer functions at three speeds and showed the engine is non-linear',
+                'Designed a PID by pole placement with a pre-filter on the section, and a proportional gain on the advance by frequency decoupling',
+                'Tested on the real non-linear model with set-point steps, 5 and 10 N·m loads and measurement noise',
+                'Compared the PID with Internal Model Control: the IMC rejects loads about seven times worse'
+            ],
+            fr: [
+                'Système : entrées = section de bypass (mm²) et avance à l’allumage (°), sortie = régime moteur (tr/min), perturbations = charges des accessoires',
+                'Modèle moyen du moteur construit à partir des lois physiques et huit blocs validés par tests unitaires',
+                'Identification de 29 fonctions de transfert du second ordre à trois régimes : le moteur est non linéaire',
+                'PID par placement de pôles avec préfiltre sur la section, et gain proportionnel sur l’avance par découplage fréquentiel',
+                'Essais sur le modèle réel non linéaire : échelons de consigne, charges de 5 et 10 N·m et bruit de mesure',
+                'Comparaison du PID et de la commande par modèle interne : l’IMC rejette les charges environ sept fois moins bien'
+            ]
+        },
+        results: {
+            en: 'On the real engine model around 900 rpm, the PID on the section with K2 = −0.1 on the advance gives about 4.6 % overshoot, zero steady-state error and rejects 5 and 10 N·m loads in under a second (−5 and −10 rpm, against −37 and −68 rpm with IMC). Gains that change with engine speed would handle large set-point changes better.',
+            fr: 'Sur le modèle réel autour de 900 tr/min, le PID sur la section avec K2 = −0,1 sur l’avance donne environ 4,6 % de dépassement, une erreur statique nulle et rejette les charges de 5 et 10 N·m en moins d’une seconde (−5 et −10 tr/min, contre −37 et −68 tr/min avec l’IMC). Des gains variables selon le régime traiteraient mieux les grands changements de consigne.'
+        },
+        gallery: [
+            { src: 'ralenti-essai2-charges.png', caption: { en: 'Real engine model: step 900 → 950 rpm, then 5 and 10 N·m loads rejected', fr: 'Modèle réel : échelon 900 → 950 tr/min, puis charges de 5 et 10 N·m rejetées' } },
+            { src: 'ralenti-modele-complet.png', caption: { en: 'Full Simulink engine model compared with the reference model', fr: 'Modèle Simulink complet du moteur comparé au modèle de référence' } },
+            { src: 'ralenti-modele-valide.png', caption: { en: 'Open-loop validation: our model (dashed) on the reference model', fr: 'Validation en boucle ouverte : notre modèle (pointillés) sur le modèle de référence' } },
+            { src: 'ralenti-bode-section.png', caption: { en: 'Bode plots, section → speed, at 750, 900 and 1000 rpm', fr: 'Bode section → régime à 750, 900 et 1000 tr/min' } },
+            { src: 'ralenti-bode-avance.png', caption: { en: 'Bode plots, advance → speed: a marked resonance', fr: 'Bode avance → régime : une résonance marquée' } },
+            { src: 'ralenti-non-linearite.png', caption: { en: 'Non-linearity: G₁ identified at 750 rpm applied at 900 rpm', fr: 'Non-linéarité : G₁ identifiée à 750 tr/min appliquée à 900 tr/min' } },
+            { src: 'ralenti-pid-placement-poles.png', caption: { en: 'PID + pre-filter on the transfer functions at the three speeds', fr: 'PID + préfiltre sur les fonctions de transfert aux trois régimes' } },
+            { src: 'ralenti-deux-boucles.png', caption: { en: 'The two loops: PID C₁ on the section, gain K₂ on the advance', fr: 'Les deux boucles : PID C₁ sur la section, gain K₂ sur l’avance' } },
+            { src: 'ralenti-essai1-section.png', caption: { en: 'Test 1: section loop only, step 900 → 950 rpm', fr: 'Essai 1 : boucle de la section seule, échelon 900 → 950 tr/min' } },
+            { src: 'ralenti-essai2-commandes.png', caption: { en: 'Test 2: section and advance commands under load', fr: 'Essai 2 : commandes de la section et de l’avance avec charges' } },
+            { src: 'ralenti-essai3-bruit.png', caption: { en: 'Test 3: measurement noise on the engine speed', fr: 'Essai 3 : bruit de mesure sur le régime' } },
+            { src: 'ralenti-imc-section.png', caption: { en: 'Test 4: IMC on the section – larger dips under load', fr: 'Essai 4 : IMC sur la section – creux plus grands sous charge' } },
+            { src: 'ralenti-pid-section.png', caption: { en: 'Test 4: PID on the section in the same conditions', fr: 'Essai 4 : PID sur la section dans les mêmes conditions' } }
+        ]
+    },
+    {
         id: 'otelo1-tele-echography',
         brief: {
             objective: {
