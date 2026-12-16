@@ -213,6 +213,107 @@
         }
     };
 
+    /* Idle speed control of a petrol engine ------------------------------- */
+    /* tfStep(): step response of  num / (a_n s^n + ... + a_1 s + 1)  by Euler integration (den = [a_n, ..., a_1, 1]) */
+    function tfStep(num, den, t1, dt = 0.0005, every = 10) {
+        const n = den.length - 1, a = den.map(c => c / den[0]), x = new Array(n).fill(0), pts = [];
+        for (let k = 0, t = 0; t <= t1 + 1e-9; k++, t += dt) {
+            if (k % every === 0) pts.push([t, x[0] * num / den[0]]);
+            const top = 1 - a.slice(1).reduceRight((s, c, i) => s + c * x[n - 1 - i], 0);
+            for (let i = 0; i < n - 1; i++) x[i] += dt * x[i + 1];
+            x[n - 1] += dt * top;
+        }
+        return pts;
+    }
+    V['idle-speed-control'] = {
+        schema: L => svg(
+            node(12, 150, 104, 74, L('Setpoint', 'Consigne'), L('speed (rpm)', 'régime (tr/min)'))
+            + line('M116 187 H134') + node(136, 157, 90, 60, L('Pre-filter', 'Préfiltre'), 'F₁', { r: 12 })
+            + line('M226 187 H243') + sum(260, 187) + T(240, 168, '+', 'sig') + T(273, 222, '−', 'sig')
+            + line('M275 187 H295 V130 H318') + line('M295 187 V275 H318') + T(287, 176, 'e', 's')
+            + node(320, 90, 180, 80, L('PID C₁ · section', 'PID C₁ · section'), ['K = ' + fr(0.482, 3), 'Ti = ' + fr(0.211, 3) + ' s · Td = ' + fr(0.105, 3) + ' s'], { dark: true })
+            + node(320, 240, 180, 70, L('Gain K₂ · advance', 'Gain K₂ · avance'), 'K₂ = −' + fr(0.1), { dark: true })
+            + line('M500 130 H538') + T(519, 120, 'mm²', 's') + line('M500 275 H538') + T(519, 265, '°', 's')
+            + node(540, 100, 150, 200, L('Petrol engine', 'Moteur essence'), [L('section → G₁', 'section → G₁'), L('advance → G₂', 'avance → G₂'), L('non-linear', 'non linéaire')])
+            + line('M615 46 V98') + T(615, 36, L('loads 5 / 10 N·m', 'charges 5 / 10 N·m'), 's')
+            + line('M690 200 H712') + node(714, 170, 76, 60, 'N', L('rpm', 'tr/min'), { r: 12 })
+            + line('M752 230 V358 H572', 'd') + node(350, 330, 220, 56, L('Speed sensor', 'Capteur de régime'), L('+ measurement noise', '+ bruit de mesure'))
+            + line('M350 358 H260 V204', 'd')
+            + note([L('The section (slow, with an integrator) removes the error; the advance (fast, gain only) helps during transients.', 'La section (lente, avec intégrateur) annule l’erreur ; l’avance (rapide, gain seul) aide en transitoire.'),
+                L('Tuned at 900 rpm, checked from 750 to 1000 rpm: overshoot ≈ 4.5 %, response time 0.43 s.', 'Réglé à 900 tr/min, vérifié de 750 à 1000 tr/min : dépassement ≈ 4,5 %, temps de réponse 0,43 s.')]),
+            '', L('Idle speed control: two loops on one engine', 'Régulation du ralenti : deux boucles sur un moteur')),
+        anim: L => {
+            const id = 'svr' + (++uid), D = 14;
+            const kfs = (name, rule, pts) => `@keyframes ${name}{${pts.map(([p, v]) => `${p}%{transform:${rule(v)}}`).join('')}}`;
+            // engine speed N (rpm) → needle angle: 900 rpm = 0°, 1 rpm = 0.6°
+            const N = [[0, 900], [12, 900], [15, 952], [18, 950], [35, 950], [36.5, 940], [40, 950], [55, 950], [56.5, 959], [60, 950], [80, 950], [84, 898], [88, 900], [100, 900]];
+            // section (mm²), from the report: 13 at 900 rpm, 14 at 950, 16.6 with 10 N·m
+            const S = [[0, 13], [12, 13], [14, 15.6], [18, 14], [35, 14], [37, 17.2], [40, 16.6], [55, 16.6], [57, 13.6], [60, 14], [80, 14], [83, 12.4], [88, 13], [100, 13]];
+            const A = [[0, 0], [35, 0], [36.5, 1], [39, 0], [55, 0], [56.5, -1], [59, 0], [100, 0]];
+            const css = kfs(id + 'n', v => `rotate(${((v - 900) * 0.6).toFixed(1)}deg)`, N)
+                + kfs(id + 's', v => `scaleY(${(v / 20).toFixed(3)})`, S)
+                + kfs(id + 'a', v => `translateY(${v * 12}px)`, A)
+                + `.${id}n{transform-box:view-box;transform-origin:660px 300px;animation:${id}n ${D}s ease-in-out infinite}
+                   .${id}s{transform-box:fill-box;transform-origin:bottom;animation:${id}s ${D}s ease-in-out infinite}
+                   .${id}a{animation:${id}a ${D}s ease-in-out infinite}
+                   @keyframes ${id}p{0%,100%{transform:translateY(0)}50%{transform:translateY(46px)}}.${id}p{animation:${id}p .5s ease-in-out infinite}
+                   @keyframes ${id}k{0%,12%{opacity:1}20%,100%{opacity:0}}.${id}k{animation:${id}k .5s linear infinite}
+                   .${id}cyl{fill:var(--surface-2);stroke:var(--signal);stroke-width:2.5}.${id}spk{fill:#e0a63a}.${id}air{stroke:var(--signal);opacity:.7}`
+                + phases(id + 'c0', D, [[0, 12], [88, 100]]) + phases(id + 'c1', D, [[12, 35]]) + phases(id + 'c2', D, [[35, 55]]) + phases(id + 'c3', D, [[55, 80]]) + phases(id + 'c4', D, [[80, 88]])
+                + phases(id + 'l', D, [[35, 55]]);
+            const ticks = [800, 850, 900, 950, 1000].map(v => { const a = (v - 900) * 0.6 * Math.PI / 180; return `<line x1="${(660 + 96 * Math.sin(a)).toFixed(1)}" y1="${(300 - 96 * Math.cos(a)).toFixed(1)}" x2="${(660 + 110 * Math.sin(a)).toFixed(1)}" y2="${(300 - 110 * Math.cos(a)).toFixed(1)}" class="needle" style="stroke-width:2"/>` + T((660 + 128 * Math.sin(a)).toFixed(1), (300 - 128 * Math.cos(a) + 5).toFixed(1), v, 's'); }).join('');
+            const sp = 'M' + [0, 60, 120, 180, 240, 300].map(a => `0 0L${(36 * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(36 * Math.sin(a * Math.PI / 180)).toFixed(1)}`).join('M');
+            const cap = (k, en, frText) => `<g class="${id}c${k}">${T(400, 40, L(en, frText), 't')}</g>`;
+            return svg(
+                cap(0, 'Idle at 900 rpm', 'Ralenti à 900 tr/min')
+                + cap(1, 'New setpoint 950 rpm: the PID opens the air section', 'Consigne 950 tr/min : le PID ouvre la section d’air')
+                + cap(2, '10 N·m load (air conditioning): speed dips by 10 rpm, the section opens more', 'Charge 10 N·m (climatisation) : le régime chute de 10 tr/min, la section s’ouvre')
+                + cap(3, 'Load off: +9 rpm, the section closes again', 'Fin de la charge : +9 tr/min, la section se referme')
+                + cap(4, 'Back to the 900 rpm setpoint', 'Retour à la consigne 900 tr/min')
+                // intake: air through the bypass section
+                + `<path d="M20 150 H150" class="pipe noar"/><path d="M28 150 H146" class="ln flow ${id}air noar" style="stroke-width:3"/>` + T(80, 134, L('air', 'air'), 's')
+                // cylinder, piston, spark plug, crank wheel
+                + `<rect x="150" y="100" width="110" height="190" rx="8" class="${id}cyl"/>`
+                + `<g class="${id}p"><rect x="158" y="170" width="94" height="40" rx="6" class="m1"/><line x1="205" y1="210" x2="205" y2="280" class="shaft"/></g>`
+                + `<rect x="198" y="78" width="14" height="26" rx="3" class="m2"/><circle cx="205" cy="116" r="11" class="${id}spk ${id}k"/>`
+                + `<g transform="translate(205 340)"><circle r="44" class="disc"/><g class="spin fast"><path d="${sp}" class="spoke"/></g><circle r="6" class="hub"/></g>`
+                + T(205, 410, L('engine', 'moteur'), 't')
+                // bar: air section
+                + `<rect x="330" y="110" width="44" height="200" rx="8" class="tank"/><rect x="333" y="113" width="38" height="194" rx="6" class="liq ${id}s"/>`
+                + T(352, 96, L('section', 'section'), 't') + T(352, 334, '0–20 mm²', 's')
+                // advance scale
+                + `<line x1="440" y1="150" x2="440" y2="270" class="ln noar" style="opacity:.4"/>` + [-5, 0, 5].map(d => `<line x1="430" x2="450" y1="${210 - d * 12}" y2="${210 - d * 12}" class="ln noar" style="stroke-width:2"/>` + T(458, 215 - d * 12, (20 + d) + '°', 's', 'start')).join('')
+                + `<g class="${id}a"><path d="M418 210 l16 -8 v16z" class="valve"/></g>` + T(450, 128, L('advance', 'avance'), 't')
+                // load
+                + `<g class="sv-node"><rect x="300" y="380" width="170" height="44" rx="10"/>${T(385, 408, L('A/C load', 'Charge clim'), 's2')}</g>`
+                + `<g class="${id}l"><g class="sv-node dk"><rect x="300" y="380" width="170" height="44" rx="10"/>${T(385, 408, L('A/C load 10 N·m', 'Charge clim 10 N·m'), 's2 on')}</g></g>`
+                // gauge
+                + `<g class="gauge"><path d="M${(660 - 96 * Math.sin(Math.PI / 3)).toFixed(1)} ${(300 - 96 * Math.cos(Math.PI / 3)).toFixed(1)} A96 96 0 0 1 ${(660 + 96 * Math.sin(Math.PI / 3)).toFixed(1)} ${(300 - 96 * Math.cos(Math.PI / 3)).toFixed(1)}" class="arc"/></g>`
+                + ticks + `<line x1="660" y1="300" x2="660" y2="214" class="needle ${id}n"/><circle cx="660" cy="300" r="7" class="hub"/>`
+                + T(660, 340, L('engine speed (rpm)', 'régime (tr/min)'), 't')
+                + note([L('Values from the tests on the real engine model: section 13 → 14 → 16.6 mm², advance ±1° only.', 'Valeurs des essais sur le modèle réel : section 13 → 14 → 16,6 mm², avance ±1° seulement.')]),
+                css, L('Engine at idle: the controllers hold the speed under load', 'Moteur au ralenti : les correcteurs tiennent le régime sous charge'));
+        },
+        sim: L => {
+            // identified at 900 rpm: G1 = 46 / (0.055 s² + 0.229 s + 1); step of +50 rpm (900 → 950)
+            const Wn = 7.26, xi = 0.7, al = 5, a = al * Wn;
+            const ol = tfStep(50, [0.055, 0.229, 1], 2.5).map(([t, y]) => [t, 900 + y]);
+            // PID by pole placement + pre-filter F1: closed loop = (αWn)·Wn² / ((s + αWn)(s² + 2ξWn s + Wn²))
+            const den = [1 / (a * Wn * Wn), (2 * xi * Wn + a) / (a * Wn * Wn), (Wn * Wn + 2 * xi * Wn * a) / (a * Wn * Wn), 1];
+            const pid = tfStep(50, den, 2.5).map(([t, y]) => [t, 900 + y]);
+            const imc = tfStep(50, [0.09 * 0.09, 0.18, 1], 2.5).map(([t, y]) => [t, 900 + y]);
+            const pk = s => s.reduce((m, p) => p[1] > m[1] ? p : m);
+            const po = pk(ol), pp = pk(pid);
+            return svg(chart({
+                x: [0, 2.5], y: [895, 965], xt: [0, 0.5, 1, 1.5, 2, 2.5], xf: v => fr(v, 1), yt: [900, 910, 920, 930, 940, 950, 960],
+                xl: L('time (s)', 'temps (s)'), yl: L('engine speed (rpm)', 'régime (tr/min)'), ref: 950,
+                series: [{ pts: ol, c: 2, label: L('Open loop (G₁ alone)', 'Boucle ouverte (G₁ seule)') }, { pts: pid, c: 1, label: L('PID + pre-filter', 'PID + préfiltre') }, { pts: imc, c: 3, label: 'IMC (τ = ' + fr(0.09, 2) + ' s)' }],
+                marks: [[po[0], po[1], Math.round((po[1] - 950) / 50 * 100) + ' %', 2, 12, -6], [pp[0], pp[1], fr((pp[1] - 950) / 50 * 100) + ' %', 1, 10, 22]]
+            }) + T(W - 50, 330, L('Transfer functions identified at 900 rpm, step 900 → 950 rpm', 'Fonctions de transfert identifiées à 900 tr/min, échelon 900 → 950 tr/min'), 's', 'end'),
+            '', L('Step response: open loop, PID and IMC', 'Réponse à un échelon : boucle ouverte, PID et IMC'));
+        }
+    };
+
     /* Drone -------------------------------------------------------------- */
     function droneBody(extra = '') {
         return `<line x1="-110" y1="0" x2="110" y2="0" class="arm"/><rect x="-26" y="-14" width="52" height="28" rx="8" class="body"/>`
