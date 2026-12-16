@@ -21,6 +21,8 @@
                  button until the link is added). Leave it out for projects with no
                  code: then no GitHub button is shown.
      pdf         optional PDF file to download from the project page, e.g. "report.pdf"
+     slides      optional presentation shown in a "Slides" tab: { dir: "my-slides", count: 12, pdf: "...", pptx: "...", titles: [ "...", ... ] }
+                 (the folder holds slide-01.jpg … and thumb-01.jpg …)
      downloads   optional list of files to download: [ { file: "script.m", icon: "bx-code-alt", label: { en: "...", fr: "..." } } ]
      demo        optional link to a video or live demo, or ""
      demoLabel   optional text for the demo button: { en: "...", fr: "..." } (default: Watch the demo)
@@ -124,10 +126,16 @@ const projects = [
         github: '',
         code: true,
         demo: '',
-        image: 'ralenti-essai2-charges.png',
-        imageFit: 'contain',
+        image: 'illu-ralenti-moteur.webp',
+        illustration: true,   // generic picture, not the actual lab equipment
         pdf: 'rapport-regulation-ralenti.pdf',
+        slides: {
+            dir: 'ralenti-slides', count: 34, pdf: 'presentation-regulation-ralenti.pdf', pptx: 'presentation-regulation-ralenti.pptx',
+            titles: ['Régulation du régime de ralenti', 'Tourner le plus lentement possible… sans jamais caler', 'Deux entrées, une sortie', '01 · Modélisation du moteur', 'Cinq étapes, du modèle au moteur réel', 'La chaîne physique, de l’air au régime', 'Chaque bloc testé seul dans Simulink', 'Le modèle complet, assemblé', 'Notre modèle suit le modèle réel', '02 · Identification', 'Un échelon, une réponse du second ordre', '29 fonctions de transfert, trois régimes', 'Bode de la section : des courbes presque confondues', 'Bode de l’avance : une résonance marquée', 'Le schéma de validation des fonctions de transfert', 'G1 colle au modèle Simulink', 'Les deux entrées ensemble : la superposition tient', 'Une fonction de transfert ne vaut qu’à son point', '03 · Cahier des charges et synthèse', 'Ce que doit faire le régulateur', 'PID par placement de pôles', 'Le préfiltre F1', 'L’avance : un simple gain, K2 = −0,1', 'Les deux boucles, sur les fonctions de transfert', '04 · Essais sur le modèle réel', 'La loi de commande, sur le moteur réel', 'Le moteur réel suit la consigne', 'Les charges sont rejetées en moins d’une seconde', 'Le régime résiste au bruit, la section s’agite', 'La commande par modèle interne (IMC)', 'L’IMC implanté sur le moteur réel', 'Mêmes charges : IMC contre PID', 'Ce qu’il faut retenir', 'Merci de votre attention']
+        },
         downloads: [
+            { file: 'presentation-regulation-ralenti.pptx', icon: 'bxs-slideshow', label: { en: 'Presentation slides (PowerPoint, 34 slides)', fr: 'Diapositives de la présentation (PowerPoint, 34 diapositives)' } },
+            { file: 'presentation-regulation-ralenti.pdf', icon: 'bxs-file-pdf', label: { en: 'Presentation slides (PDF)', fr: 'Diapositives de la présentation (PDF)' } },
             { file: 'regulation-ralenti-simulink.zip', icon: 'bx-archive', label: { en: 'MATLAB/Simulink models: engine blocks, identification and controllers (.zip)', fr: 'Modèles MATLAB/Simulink : blocs du moteur, identification et correcteurs (.zip)' } }
         ],
         tags: ['MATLAB', 'Simulink', 'Engine modelling', 'Identification', 'PID', 'Placement de pôles', 'IMC', 'Automotive'],
@@ -204,6 +212,10 @@ const projects = [
         image: 'video-otelo1-blue.jpg',
         video: 'video-otelo1-blue.mp4',
         pdf: 'rapport-otelo1-robot-tele-echographie.pdf',
+        slides: {
+            dir: 'otelo1-slides', count: 31, pdf: 'otelo1-presentation.pdf', pptx: 'otelo1-presentation.pptx',
+            titles: ['OTELO 1: Robotic Tele-Echography System', 'Plan: five parts', 'The OTELO project', 'Tele-echography', 'Two families of robotic ultrasound', 'Comparison between systems', 'Two stations, one examination', 'The full chain, from hand to image', 'Patient safety', 'Latency: a long delay makes the loop unstable', 'Two channels: small commands, heavy images', 'How big is one ultrasound image?', 'Three steps to make the image lighter', 'JPEG: image quality against delay', 'Does it fit on the link?', 'A 6-DOF serial robot: PPRRRP', 'Light enough to be held by hand', 'A wrist that pivots on the skin', 'Frames and DHM table', 'Forward model: from joints to probe pose', 'Inverse model: from probe pose to joints', 'Jacobian: from joint speed to probe speed', 'Our MATLAB program', 'Two critical positions: the singularities', 'The singularity in motion', 'Motor speed near the central singularity', 'Four ways to handle the singularity', 'Since OTELO: use, cost and law', 'Conclusion: advantages and limits', 'References of the report', 'References added for this presentation']
+        },
         downloads: [
             { file: 'otelo1-presentation.pptx', icon: 'bxs-slideshow', label: { en: 'Presentation slides (PowerPoint, 31 slides)', fr: 'Diapositives de la présentation (PowerPoint, 31 diapositives)' } },
             { file: 'otelo1-presentation.pdf', icon: 'bxs-file-pdf', label: { en: 'Presentation slides (PDF)', fr: 'Diapositives de la présentation (PDF)' } },

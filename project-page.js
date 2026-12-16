@@ -133,6 +133,7 @@
         const tabs = [
             ['overview', L2('Overview', 'Présentation'), true],
             ['steps', L2('Steps', 'Étapes'), steps.length],
+            ['slides', L2('Slides', 'Diapos'), p.slides && p.slides.count],
             ['images', L2('Images', 'Images'), figs.length],
             ['files', L2('Files', 'Fichiers'), files.trim()]
         ].filter(x => x[2]);
@@ -155,7 +156,7 @@
                     <h1>${escapeHTML(p.title[lang])}</h1>
 
                     <div class="pt-tabs" role="tablist" aria-label="${escapeHTML(p.title[lang])}">
-                        ${tabs.map(([id, label], i) => `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${id}">${label}${id === 'steps' ? ` <span>${steps.length}</span>` : id === 'images' ? ` <span>${figs.length}</span>` : ''}</button>`).join('')}
+                        ${tabs.map(([id, label], i) => `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-tab="${id}">${label}${id === 'steps' ? ` <span>${steps.length}</span>` : id === 'slides' ? ` <span>${p.slides.count}</span>` : id === 'images' ? ` <span>${figs.length}</span>` : ''}</button>`).join('')}
                     </div>
 
                     <section class="pt-panel" role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
@@ -176,6 +177,8 @@
                         <ol class="pt-steps">${steps.map((s, i) => `<li><span class="pt-n">${String(i + 1).padStart(2, '0')}</span><div>${s.title ? `<h3>${escapeHTML(s.title)}</h3>` : ''}<p>${escapeHTML(s.text)}</p></div></li>`).join('')}</ol>
                         ${p.results?.[lang] && brief?.outcome?.[lang] ? `<div class="pt-result"><h3>${t.results[lang]}</h3><p>${escapeHTML(p.results[lang])}</p></div>` : ''}
                     </section>
+
+                    ${p.slides ? `<section class="pt-panel" role="tabpanel" id="panel-slides" aria-labelledby="tab-slides" hidden>${deckHTML(p.slides, lang)}</section>` : ''}
 
                     <section class="pt-panel" role="tabpanel" id="panel-images" aria-labelledby="tab-images" hidden>
                         <div class="gallery pt-gallery">${figs.map(f => `<figure><a href="${escapeHTML(f.src)}" target="_blank" rel="noopener"><img src="${escapeHTML(f.src)}" alt="${escapeHTML(f.cap)}" loading="lazy"></a>${f.cap ? `<figcaption>${escapeHTML(f.cap)}</figcaption>` : ''}</figure>`).join('')}</div>
@@ -205,10 +208,72 @@
                 </div>
             </section>`;
         mediaSrc = { video: p.video ? mainMedia : '', figs, vis: vis.map(visHTML) };
+        deck = p.slides || null; deckGo(0);
         if (svMain) systemVisuals.mount(p.id, root.querySelector('#pt-media'));
         const want = (location.hash || '').slice(1);
         if (tabs.some(x => x[0] === want)) showTab(want, false);
     }
+
+    /* slides: a viewer for the project's presentation (p.slides = { dir, count, titles, pdf, pptx }) */
+    let deck = null, deckI = 0;
+    const slideSrc = (d, i, kind = 'slide') => `${d.dir}/${kind}-${String(i + 1).padStart(2, '0')}.jpg`;
+    const slideTitle = (d, i, lang) => { const x = d.titles && d.titles[i]; return x ? (typeof x === 'string' ? x : x[lang]) : ''; };
+    function deckHTML(d, lang) {
+        const L2 = (en, fr) => lang === 'fr' ? fr : en;
+        return `<div class="deck">
+            <div class="deck-stage">
+                <img class="deck-img" src="${escapeHTML(slideSrc(d, 0))}" alt="" width="1600" height="900">
+                <button type="button" class="deck-nav prev" data-deck-go="-1" aria-label="${L2('Previous slide', 'Diapositive précédente')}"><i class='bx bx-chevron-left'></i></button>
+                <button type="button" class="deck-nav next" data-deck-go="1" aria-label="${L2('Next slide', 'Diapositive suivante')}"><i class='bx bx-chevron-right'></i></button>
+            </div>
+            <div class="deck-bar">
+                <span class="deck-count" aria-live="polite"></span><span class="deck-title"></span>
+                <span class="deck-actions">
+                    <button type="button" data-deck-full aria-label="${L2('Full screen', 'Plein écran')}"><i class='bx bx-fullscreen'></i></button>
+                    ${d.pdf ? `<a href="${escapeHTML(d.pdf)}" target="_blank" rel="noopener" aria-label="${L2('Open the PDF', 'Ouvrir le PDF')}"><i class='bx bxs-file-pdf'></i></a>` : ''}
+                    ${d.pptx ? `<a href="${escapeHTML(d.pptx)}" download aria-label="${L2('Download the PowerPoint', 'Télécharger le PowerPoint')}"><i class='bx bx-download'></i></a>` : ''}
+                </span>
+            </div>
+            <div class="deck-thumbs">${Array.from({ length: d.count }, (_, i) => `<button type="button" class="deck-thumb" data-deck-i="${i}" aria-label="${escapeHTML((L2('Slide ', 'Diapositive ') + (i + 1) + (slideTitle(d, i, lang) ? ' : ' + slideTitle(d, i, lang) : '')))}"><img src="${escapeHTML(slideSrc(d, i, 'thumb'))}" alt="" loading="lazy" width="320" height="180"></button>`).join('')}</div>
+        </div>`;
+    }
+    function deckGo(i) {
+        const el = root.querySelector('.deck'); if (!deck || !el) return;
+        const lang = currentLang(), n = deck.count;
+        deckI = Math.max(0, Math.min(n - 1, i));
+        const title = slideTitle(deck, deckI, lang);
+        const img = el.querySelector('.deck-img');
+        img.src = slideSrc(deck, deckI);
+        img.alt = (lang === 'fr' ? 'Diapositive ' : 'Slide ') + (deckI + 1) + (title ? ' : ' + title : '');
+        el.querySelector('.deck-count').textContent = `${deckI + 1} / ${n}`;
+        el.querySelector('.deck-title').textContent = title;
+        el.querySelector('.deck-nav.prev').disabled = deckI === 0;
+        el.querySelector('.deck-nav.next').disabled = deckI === n - 1;
+        const box = el.querySelector('.deck-thumbs');
+        box.querySelectorAll('.deck-thumb').forEach((b, k) => { b.classList.toggle('is-active', k === deckI); if (k === deckI) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+        const th = box.children[deckI];
+        if (th && box.offsetParent) box.scrollTo({ left: th.offsetLeft - box.clientWidth / 2 + th.clientWidth / 2, behavior: 'smooth' });
+        if (deckI + 1 < n) new Image().src = slideSrc(deck, deckI + 1);
+    }
+    document.addEventListener('keydown', e => {
+        const el = root.querySelector('.deck'); if (!deck || !el) return;
+        const panel = el.closest('.pt-panel');
+        if ((panel && panel.hidden) && document.fullscreenElement !== el) return;
+        if (e.target.closest('input, textarea, select, [role="tab"]')) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') { deckGo(deckI + 1); e.preventDefault(); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { deckGo(deckI - 1); e.preventDefault(); }
+    });
+    let deckX = null;
+    root.addEventListener('touchstart', e => { if (e.target.closest('.deck-stage')) deckX = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener('touchend', e => {
+        if (deckX === null) return;
+        const dx = e.changedTouches[0].clientX - deckX; deckX = null;
+        if (Math.abs(dx) > 40) deckGo(deckI + (dx < 0 ? 1 : -1));
+    });
+    document.addEventListener('fullscreenchange', () => {
+        const el = root.querySelector('.deck'), b = el && el.querySelector('[data-deck-full]'); if (!b) return;
+        b.innerHTML = `<i class='bx ${document.fullscreenElement === el ? 'bx-exitfullscreen' : 'bx-fullscreen'}'></i>`;
+    });
 
     /* tabs */
     let mediaSrc = { video: '', figs: [], vis: [] };
@@ -225,7 +290,17 @@
     }
     root.addEventListener('click', e => {
         const tab = e.target.closest('[data-tab]');
-        if (tab) { showTab(tab.dataset.tab, false); return; }
+        if (tab) { showTab(tab.dataset.tab, false); if (tab.dataset.tab === 'slides') deckGo(deckI); return; }
+        const dg = e.target.closest('[data-deck-go]');
+        if (dg) { deckGo(deckI + +dg.dataset.deckGo); return; }
+        const di = e.target.closest('[data-deck-i]');
+        if (di) { deckGo(+di.dataset.deckI); return; }
+        if (e.target.closest('[data-deck-full]')) {
+            const el = root.querySelector('.deck');
+            if (document.fullscreenElement) document.exitFullscreen();
+            else if (el && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+            return;
+        }
         const go = e.target.closest('[data-tab-go]');
         if (go) { showTab(go.dataset.tabGo, true); return; }
         if (e.target.closest('[data-play]')) {

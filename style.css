@@ -5205,3 +5205,40 @@ html:not(.light-mode) .back-top {
 .project-extras span { padding: 3px 10px; border-radius: 99px; background: rgba(var(--signal-rgb), 0.92); color: #fff; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.02em; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
 /* generic pictures are marked as such */
 .illu-tag { position: absolute; right: 12px; bottom: 10px; z-index: 2; padding: 2px 9px; border-radius: 99px; background: rgba(8, 8, 12, 0.6); color: #fff; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.03em; }
+
+/* ---------- presentation viewer on project pages (project-page.js, p.slides) ---------- */
+.deck { max-width: 1000px; margin: 0 auto; }
+.deck-stage { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: #f2f6fa; aspect-ratio: 16 / 9; }
+.deck-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.deck-nav {
+    position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--surface); color: var(--heading); font-size: 1.6rem;
+    display: grid; place-items: center; cursor: pointer; opacity: 0.85; transition: opacity .2s;
+}
+.deck-nav:hover, .deck-nav:focus-visible { opacity: 1; }
+.deck-nav:disabled { opacity: 0.3; cursor: default; }
+.deck-nav.prev { left: 10px; }
+.deck-nav.next { right: 10px; }
+.deck-bar { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.7rem; font-size: 0.9rem; }
+.deck-count { font-weight: 700; color: var(--signal); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.deck-title { flex: 1; min-width: 0; color: var(--heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck-actions { display: flex; gap: 0.3rem; }
+.deck-actions a, .deck-actions button {
+    width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--heading); font-size: 1.2rem; display: grid; place-items: center; cursor: pointer; text-decoration: none;
+}
+.deck-actions a:hover, .deck-actions button:hover { border-color: var(--signal); color: var(--signal); }
+.deck-thumbs { display: flex; gap: 0.5rem; overflow-x: auto; margin-top: 0.8rem; padding-bottom: 0.4rem; scroll-snap-type: x proximity; }
+.deck-thumb { flex: 0 0 128px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: none; cursor: pointer; opacity: 0.65; scroll-snap-align: center; transition: opacity .2s, border-color .2s; }
+.deck-thumb img { display: block; width: 100%; height: auto; }
+.deck-thumb:hover { opacity: 1; }
+.deck-thumb.is-active { border-color: var(--signal); opacity: 1; }
+.deck:fullscreen { max-width: none; background: #0b1220; display: flex; flex-direction: column; justify-content: center; padding: 1rem; }
+.deck:fullscreen .deck-stage { border: 0; border-radius: 0; height: calc(100vh - 4.5rem); max-width: 100%; margin: 0 auto; }
+.deck:fullscreen .deck-thumbs { display: none; }
+.deck:fullscreen .deck-bar { max-width: 1200px; width: 100%; margin: 0.7rem auto 0; }
+.deck:fullscreen .deck-title, .deck:fullscreen .deck-count { color: #fff; }
+@media (max-width: 600px) {
+    .deck-nav { width: 36px; height: 36px; font-size: 1.3rem; }
+    .deck-thumb { flex-basis: 96px; }
+}
